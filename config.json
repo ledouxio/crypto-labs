@@ -1,0 +1,21 @@
+{
+  "secret": "IvanIvanenko",
+  "expiresInSeconds": 840,
+  "users": [
+    {
+      "id": 14,
+      "login": "Ivanenko",
+      "passwordHash": "ebec404b6897056f95c343d7e7d2a12e081adc36413163a03ce3248e9d312c97"
+    },
+    {
+      "id": 13,
+      "login": "Petrenko",
+      "passwordHash": "e61438bc8f6dc4e79d749a3d8231086aa77456ddfe679f757ec900114a4c4fa4"
+    },
+    {
+      "id": 15,
+      "login": "Sydorenko",
+      "passwordHash": "c229f65d540f2ffd58f9186ec1a05d0f720c6001ef1d2b7b5a1ae4e21cf62e3a"
+    }
+  ]
+}
