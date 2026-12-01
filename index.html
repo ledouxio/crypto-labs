@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Криптографічні лабораторні 1–4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EDF1; --panel:#F8FAFC; --ink:#17202C; --muted:#5B6675; --line:#CBD3DC;
+  --plain:#0F6A7A; --cipher:#B97E00; --ref:#A7B2BF; --ok:#1F7A4A; --bad:#B23A2E;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Onest","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --panel:#18202A; --ink:#E6EBF0; --muted:#93A0AF; --line:#2C3847;
+    --plain:#45B8CA; --cipher:#F0B43A; --ref:#4A5664; --ok:#5CC98C; --bad:#F07A6C;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --panel:#18202A; --ink:#E6EBF0; --muted:#93A0AF; --line:#2C3847;
+  --plain:#45B8CA; --cipher:#F0B43A; --ref:#4A5664; --ok:#5CC98C; --bad:#F07A6C;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+h1{font:700 clamp(1.5rem,3.6vw,2.3rem)/1.1 var(--display);margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0;font-size:.95rem}
+nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;max-width:100%;overflow-x:auto}
+nav button{border:0;background:none;color:var(--muted);font:500 .95rem var(--body);padding:8px 12px;border-radius:9px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px}
+nav button small{font:700 .7rem/1 var(--display);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor;opacity:.75}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+@media (max-width:760px){header{flex-direction:column;align-items:stretch}}
+section.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+h2{font:500 1.1rem/1.3 var(--display);margin:0 0 4px}
+h2 .n{color:var(--muted);margin-right:.4em}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 14px;max-width:75ch}
+.stage{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:28px;align-items:center}
+@media (max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+#disk{width:100%;max-width:360px;display:block;margin:0 auto;user-select:none}
+#diskInner{transition:transform .55s cubic-bezier(.3,.7,.2,1);transform-box:view-box;transform-origin:0 0}
+#diskInner text{cursor:pointer}
+#diskInner.veiled{opacity:.12}
+@media (prefers-reduced-motion:reduce){#diskInner{transition:none}}
+.controls{display:grid;gap:16px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+label.f{font-size:.9rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+select,input[type=number],input[type=text]{font:500 1rem var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+input[type=number]{width:84px;font-family:var(--mono)}
+.stepper{display:flex;align-items:center;gap:6px}
+button.b{font:500 .95rem var(--body);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:8px 14px;cursor:pointer}
+button.b:hover{border-color:var(--muted)}
+button.primary{background:var(--plain);border-color:var(--plain);color:#fff}
+button.warm{background:var(--cipher);border-color:var(--cipher);color:#1a1200}
+button.sq{width:38px;padding:8px 0}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.filebtn:focus-within{outline:3px solid var(--plain);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:center;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--cipher)}
+.texts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.texts.two{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.texts,.texts.two{grid-template-columns:minmax(0,1fr)}}
+.tbox{display:flex;flex-direction:column;gap:6px;min-width:0}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.thead strong{font-weight:600}
+.thead .tools{display:flex;gap:6px}
+.tag{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:1px}
+textarea{width:100%;min-height:210px;resize:vertical;font:14px/1.5 var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.small{font-size:.85rem;padding:5px 10px}
+.filebtn{position:relative;overflow:hidden;display:inline-flex}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fname{font-size:.8rem;color:var(--muted);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{font-size:.92rem;margin:10px 0 0;min-height:1.4em}
+.note.ok{color:var(--ok)} .note.bad{color:var(--bad)}
+.hists{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.hists{grid-template-columns:minmax(0,1fr)}}
+.chart{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:.92rem}
+.explain{background:var(--bg);border-left:4px solid var(--cipher);border-radius:0 10px 10px 0;padding:12px 14px;font-size:.95rem;max-width:80ch}
+.an-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media (max-width:900px){.an-grid{grid-template-columns:minmax(0,1fr)}}
+input[type=range]{width:100%;accent-color:var(--cipher)}
+.bigk{font:700 2.4rem/1 var(--display);color:var(--cipher)}
+#anStrip svg{width:100%;height:auto;display:block}
+#anStrip rect{cursor:pointer}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:8px 0}
+table.grid{border-collapse:collapse;font:15px var(--mono)}
+table.grid th,table.grid td{border:1px solid var(--line);width:34px;height:32px;text-align:center}
+table.grid th{font-weight:500;background:var(--bg)}
+table.grid th small{display:block;color:var(--cipher);font-size:.75rem}
+.gridwrap{overflow-x:auto}
+.err{color:var(--bad);font-size:.92rem;min-height:1.4em;margin:6px 0 0}
+#log{list-style:none;padding:0;margin:0 0 14px;font-size:.93rem}
+#log li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
+#log time{font-family:var(--mono);color:var(--muted);flex:none}
+/* ---------- shared for labs 2-4 ---------- */
+.mono{font-family:var(--mono)}
+.wrapnum{font-family:var(--mono);word-break:break-all;overflow-wrap:anywhere}
+details.qa{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 20px;margin-bottom:18px}
+details.qa summary{cursor:pointer;font:500 1rem var(--display)}
+details.qa dl{margin:12px 0 0;max-width:80ch}
+details.qa dt{font-weight:600;margin-top:12px}
+details.qa dd{margin:4px 0 0;color:var(--ink)}
+.pill{display:inline-block;font:600 .8rem var(--mono);padding:3px 9px;border-radius:999px;border:1px solid currentColor}
+.pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)} .pill.info{color:var(--plain)}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.93rem;margin-bottom:14px}
+.banner b{flex:none}
+.banner>div{flex:1 1 260px;min-width:0}
+table.t{border-collapse:collapse;width:100%;font-size:.93rem}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:middle}
+table.t th{font-weight:500;color:var(--muted);font-size:.85rem}
+table.t input{width:100%;min-width:90px}
+.tscroll{overflow-x:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--muted);font:500 .9rem var(--body);padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.reqbar{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.reqbar .url{flex:1 1 260px;display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--bg);overflow:hidden}
+.reqbar .url span{padding:0 0 0 10px;color:var(--muted);font:14px var(--mono);white-space:nowrap}
+.reqbar .url input{border:0;background:none;flex:1;min-width:80px;font-family:var(--mono);padding-left:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.resp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;min-height:90px;margin:0}
+.postman{font-size:.88rem;color:var(--muted);margin-top:10px}
+.jwtparts{font:14px/1.6 var(--mono);word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.jwtparts .h{color:var(--bad)} .jwtparts .p{color:var(--plain)} .jwtparts .s{color:var(--cipher)}
+.jwtgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media (max-width:900px){.jwtgrid{grid-template-columns:1fr}}
+.jwtgrid pre{margin:0}
+/* S-DES */
+.bits{font:600 15px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.bits .l{color:var(--plain)} .bits .r{color:var(--cipher)}
+.trace{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:0;border-top:1px solid var(--line)}
+.trace>div{padding:9px 10px 9px 0;border-bottom:1px solid var(--line)}
+.trace .nm{font-weight:600}
+.trace .dt{color:var(--muted);font-size:.9rem}
+.trace .rs{text-align:right}
+.trace .grp{grid-column:1/-1;font:500 .95rem var(--display);padding-top:18px;color:var(--ink);border-bottom:2px solid var(--ink)}
+@media (max-width:700px){.trace{grid-template-columns:1fr}.trace .rs{text-align:left;padding-top:0}.trace>div.nm,.trace>div.dt{border-bottom:0;padding-bottom:0}}
+.sd-out{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;margin-top:6px}
+.sd-out .big{font:700 clamp(1.6rem,4vw,2.3rem)/1 var(--display);letter-spacing:.05em}
+.sd-out .lbl{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+table.sbox{border-collapse:collapse;font:14px var(--mono)}
+table.sbox th,table.sbox td{border:1px solid var(--line);width:38px;height:32px;text-align:center}
+table.sbox th{font-weight:500;color:var(--muted);background:var(--bg);font-size:.8rem}
+table.sbox td.r1{background:color-mix(in srgb,var(--plain) 28%,transparent);font-weight:700}
+table.sbox td.r2{background:color-mix(in srgb,var(--cipher) 34%,transparent);font-weight:700}
+table.sbox td.r1.r2{background:linear-gradient(135deg,color-mix(in srgb,var(--plain) 34%,transparent) 50%,color-mix(in srgb,var(--cipher) 40%,transparent) 50%)}
+table.sbox td.diff{outline:2px dashed var(--bad);outline-offset:-4px}
+.sboxes{display:flex;flex-wrap:wrap;gap:28px}
+input.bitin{font-family:var(--mono);letter-spacing:.08em;width:9.5em}
+input.bitin.k{width:11.5em}
+/* DH */
+.dh-params{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.dh-params input{width:100%;font-family:var(--mono)}
+.dh-params .wide{grid-column:1/-1}
+.inline-btn{display:flex;gap:6px}
+.inline-btn input{flex:1;min-width:0}
+.seq{display:grid;gap:8px}
+.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font:500 .9rem var(--display);text-align:center;color:var(--muted);position:sticky;top:0}
+.lanes.two{grid-template-columns:1fr 1fr}
+.ev{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center}
+.ev.two{grid-template-columns:1fr 1fr}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.92rem;min-width:0}
+.card .k{display:block;font:500 .78rem var(--body);color:var(--muted)}
+.card.alice{border-left:4px solid var(--plain)}
+.card.bob{border-left:4px solid var(--cipher)}
+.card.eve{border-left:4px solid var(--bad)}
+.card.pub{border-left:4px solid var(--muted)}
+.arrow{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:.9rem;min-width:0}
+.arrow .ln{flex:1;height:2px;background:var(--muted);position:relative;min-width:20px}
+.arrow .ln.rt::after,.arrow .ln.lt::before{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.arrow .ln.rt::after{right:-2px;border-left:9px solid var(--muted);border-right:0}
+.arrow .ln.lt::before{left:-2px;border-right:9px solid var(--muted);border-left:0}
+.arrow.hit .ln{background:var(--bad)}
+.arrow.hit .ln.rt::after{border-left-color:var(--bad)} .arrow.hit .ln.lt::before{border-right-color:var(--bad)}
+.arrow .val{font-family:var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 10px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arrow .who{flex:none;font-weight:600}
+.span3{grid-column:1/-1}
+.c1{grid-column:1}.c2{grid-column:2}.c3{grid-column:3}
+.ev.two .c3{grid-column:2}
+.verdict{border-radius:10px;padding:12px 14px;font-size:.95rem;border:1px solid currentColor}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.verdict p{margin:0;color:var(--ink)}
+.msggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.msggrid.two{grid-template-columns:repeat(2,1fr)}
+@media (max-width:900px){.msggrid,.msggrid.two{grid-template-columns:1fr}}
+.msggrid textarea{min-height:110px}
+.hexbox{font:12.5px/1.45 var(--mono);word-break:break-all;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px;max-height:96px;overflow:auto}
+@media (max-width:640px){.lanes{display:none}.ev,.ev.two{grid-template-columns:1fr}.c1,.c2,.c3,.ev.two .c3{grid-column:1}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Криптографія і стеганографія</h1>
+    <p class="sub">Лабораторні роботи 1–4 в одному застосунку</p>
+  </div>
+  <nav role="tablist" aria-label="Лабораторні роботи">
+    <button role="tab" aria-selected="true" data-tab="caesar"><small>1</small>Цезар</button>
+    <button role="tab" aria-selected="false" data-tab="perm"><small>1</small>Перестановка</button>
+    <button role="tab" aria-selected="false" data-tab="jwt"><small>2</small>JWT</button>
+    <button role="tab" aria-selected="false" data-tab="sdes"><small>3</small>S-DES</button>
+    <button role="tab" aria-selected="false" data-tab="dh"><small>4</small>Діффі-Хеллман</button>
+    <button role="tab" aria-selected="false" data-tab="journal">Журнал</button>
+  </nav>
+</header>
+
+<!-- ============ CAESAR ============ -->
+<main id="tab-caesar">
+<section class="panel">
+  <div class="stage">
+    <svg id="disk" viewBox="-170 -170 340 340" aria-label="Шифрувальний диск"></svg>
+    <div class="controls">
+      <div>
+        <h2>Одноалфавітна підстановка з фіксованим зміщенням</h2>
+        <p class="hint">Кожна літера замінюється літерою, що стоїть на k позицій далі в алфавіті. Зовнішнє кільце диска — відкритий текст, внутрішнє — шифротекст. Натисніть літеру на внутрішньому кільці, щоб поставити її навпроти першої літери.</p>
+      </div>
+      <div class="row">
+        <label class="f">Алфавіт
+          <select id="alphaSel">
+            <option value="uk">Український (33 літери)</option>
+            <option value="en">Англійський (26 літер)</option>
+          </select>
+        </label>
+        <label class="f">Зміщення k
+          <span class="stepper">
+            <button class="b sq" id="kMinus" aria-label="Зменшити зміщення">−</button>
+            <input type="number" id="kInput" value="3" min="0">
+            <button class="b sq" id="kPlus" aria-label="Збільшити зміщення">+</button>
+          </span>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="secretChk"> Приховане зміщення, як у програмі L_LUX</label>
+      <div class="row" id="secretRow" hidden>
+        <span class="hint" style="margin:0">Програма вибрала зміщення випадково. Визначте його за гістограмами.</span>
+        <button class="b small" id="revealBtn">Показати зміщення</button>
+        <button class="b small" id="rerollBtn">Нове зміщення</button>
+      </div>
+      <div class="row">
+        <button class="b primary" id="encBtn">Зашифрувати</button>
+        <button class="b" id="decBtn">Розшифрувати програмою</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="n">1</span>Тексти</h2>
+  <p class="hint">Завантажте свій .txt файл або вставте текст. Кодування UTF-8 і Windows-1251 визначаються автоматично. Файли зберігаються в UTF-8.</p>
+  <div class="texts">
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--plain)"></span>Вихідний</strong>
+        <span class="tools">
+          <span class="filebtn b small">Відкрити<input type="file" id="srcFile" accept=".txt,text/plain" aria-label="Відкрити вихідний файл"></span>
+          <button class="b small" data-save="src">Зберегти</button>
+        </span></div>
+      <textarea id="src" spellcheck="false"></textarea>
+      <span class="fname" id="srcName"></span>
+    </div>
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--cipher)"></span>Зашифрований</strong>
+        <span class="tools">
+          <span class="filebtn b small">Відкрити<input type="file" id="encFile" accept=".txt,text/plain" aria-label="Відкрити зашифрований файл"></span>
+          <button class="b small" data-save="enc">Зберегти</button>
+        </span></div>
+      <textarea id="enc" spellcheck="false" placeholder="Натисніть «Зашифрувати» або відкрийте зашифрований файл"></textarea>
+      <span class="fname" id="encName"></span>
+    </div>
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--muted)"></span>Розшифрований</strong>
+        <span class="tools"><button class="b small" data-save="dec">Зберегти</button></span></div>
+      <textarea id="dec" spellcheck="false" placeholder="Сюди потрапить результат розшифрування"></textarea>
+      <span class="fname" id="decName"></span>
+    </div>
+  </div>
+  <p class="note" id="matchNote"></p>
+</section>
+
+<section class="panel">
+  <h2><span class="n">2</span>Гістограми частот</h2>
+  <p class="hint">Частота кожної літери у відсотках. Наведіть на стовпчик, щоб побачити точне значення.</p>
+  <div class="hists">
+    <div>
+      <div class="thead" style="margin-bottom:6px"><strong><span class="tag" style="background:var(--plain)"></span>Вихідний текст</strong><button class="b small" data-png="histSrc">Зберегти PNG</button></div>
+      <div class="chart" id="histSrc"></div>
+    </div>
+    <div>
+      <div class="thead" style="margin-bottom:6px"><strong><span class="tag" style="background:var(--cipher)"></span>Зашифрований текст</strong><button class="b small" data-png="histEnc">Зберегти PNG</button></div>
+      <div class="chart" id="histEnc"></div>
+    </div>
+  </div>
+  <div class="explain" id="histNote" style="margin-top:14px"></div>
+</section>
+
+<section class="panel">
+  <h2><span class="n">3</span>Розшифрування вручну за гістограмами</h2>
+  <p class="hint">Зсувайте гістограму шифротексту, доки вона не ляже на еталонні частоти мови. Той зсув, при якому профілі збігаються, і є ключем.</p>
+  <div class="an-grid">
+    <div>
+      <div class="legend"><span><span class="tag" style="background:var(--ref)"></span>Еталонні частоти мови</span><span><span class="tag" style="background:var(--cipher)"></span>Шифротекст, зсунутий на k</span></div>
+      <div class="chart" id="anChart"></div>
+      <label class="f" style="margin-top:14px">Попередній перегляд розшифрування
+        <textarea id="anPreview" readonly style="min-height:120px"></textarea></label>
+    </div>
+    <div class="controls">
+      <div>
+        <div class="f" style="font-size:.9rem;color:var(--muted)">Припущене зміщення</div>
+        <div class="bigk" id="anKVal">0</div>
+      </div>
+      <input type="range" id="anK" min="0" max="32" value="0" aria-label="Припущене зміщення">
+      <div>
+        <div style="font-size:.9rem;color:var(--muted);margin-bottom:4px">Збіг з мовою для кожного k (вищий стовпчик — кращий збіг)</div>
+        <div id="anStrip"></div>
+      </div>
+      <div class="explain" id="anHint"></div>
+      <div class="row">
+        <button class="b warm" id="anApply">Розшифрувати з цим k</button>
+        <button class="b" id="anAuto">Підібрати автоматично</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ PERMUTATION ============ -->
+<main id="tab-perm" hidden>
+<section class="panel">
+  <h2>Шифр перестановки (стовпцевий)</h2>
+  <p class="hint">Текст записують у таблицю по рядках під ключем, а читають по стовпцях у порядку літер ключа за абеткою. Ключ — слово (наприклад, КЛЮЧ) або номери стовпців через пробіл (3 1 4 2).</p>
+  <div class="row" style="margin-bottom:14px">
+    <label class="f">Ключ <input type="text" id="pKey" value="КЛЮЧ" style="width:180px"></label>
+    <label class="check" style="align-self:flex-end;margin-bottom:8px"><input type="checkbox" id="pStrip"> Прибрати пробіли перед шифруванням</label>
+    <span class="row" style="align-self:flex-end">
+      <button class="b primary" id="pEncBtn">Зашифрувати</button>
+      <button class="b" id="pDecBtn">Розшифрувати</button>
+    </span>
+  </div>
+  <p class="err" id="pErr"></p>
+  <div class="texts two">
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--plain)"></span>Вихідний</strong>
+        <span class="tools"><span class="filebtn b small">Відкрити<input type="file" id="pSrcFile" accept=".txt,text/plain" aria-label="Відкрити файл"></span><button class="b small" data-save="pSrc">Зберегти</button></span></div>
+      <textarea id="pSrc" spellcheck="false"></textarea>
+    </div>
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--cipher)"></span>Зашифрований</strong>
+        <span class="tools"><span class="filebtn b small">Відкрити<input type="file" id="pEncFile" accept=".txt,text/plain" aria-label="Відкрити зашифрований файл"></span><button class="b small" data-save="pEnc">Зберегти</button></span></div>
+      <textarea id="pEnc" spellcheck="false"></textarea>
+    </div>
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--muted)"></span>Розшифрований</strong>
+        <span class="tools"><button class="b small" data-save="pDec">Зберегти</button></span></div>
+      <textarea id="pDec" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <p class="note" id="pMatch"></p>
+</section>
+<section class="panel">
+  <h2>Таблиця перестановки</h2>
+  <p class="hint">Під літерою ключа — порядок, у якому читається стовпець. Пробіл позначено знаком ␣.</p>
+  <div class="gridwrap" id="pGrid"></div>
+</section>
+<section class="panel">
+  <h2>Гістограми</h2>
+  <div class="hists">
+    <div><div class="thead" style="margin-bottom:6px"><strong>Вихідний текст</strong><button class="b small" data-png="pHistSrc">Зберегти PNG</button></div><div class="chart" id="pHistSrc"></div></div>
+    <div><div class="thead" style="margin-bottom:6px"><strong>Зашифрований текст</strong><button class="b small" data-png="pHistEnc">Зберегти PNG</button></div><div class="chart" id="pHistEnc"></div></div>
+  </div>
+  <div class="explain" style="margin-top:14px">Перестановка не змінює самих літер, лише їхні позиції, тому гістограми вихідного і зашифрованого тексту однакові. Частотний аналіз тут показує мову тексту, але не ключ — на відміну від шифру Цезаря.</div>
+</section>
+</main>
+
+<!-- ============ LAB 2: JWT ============ -->
+<main id="tab-jwt" hidden>
+<section class="panel">
+  <h2>База користувачів</h2>
+  <p class="hint">Логін — прізвище, пароль — ім’я, id — номер у списку групи. У базі зберігається лише SHA-256 пароля без солі, і під час входу сервер порівнює саме хеші.</p>
+  <div class="banner" id="srvBanner"></div>
+  <div class="tscroll">
+    <table class="t" id="usersTable">
+      <thead><tr><th>Хто</th><th>Логін (прізвище)</th><th>Пароль (ім’я)</th><th style="width:90px">id</th><th>Що зберігається в базі: SHA-256(пароль)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="row" style="margin-top:14px;align-items:flex-end">
+    <label class="f">Secret (FirstnameLastname)
+      <input type="text" id="jwtSecret" style="width:220px"></label>
+    <label class="check" style="margin-bottom:9px"><input type="checkbox" id="jwtSecretAuto" checked> Брати з першого рядка</label>
+    <label class="f">Час дії токена
+      <span class="stepper"><input type="number" id="jwtExp" min="1" style="width:84px"><select id="jwtExpUnit"><option value="60">хвилин</option><option value="1">секунд</option><option value="3600">годин</option></select></span></label>
+    <button class="b" id="cfgDownload">Завантажити config.json для server.js</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Запити до сервера</h2>
+  <p class="hint">Тут можна відправити ті самі запити, що й у Postman. Почніть з готових сценаріїв або налаштуйте запит вручну.</p>
+  <div class="presets" id="jwtPresets">
+    <button class="b small" data-preset="login">Вхід на /login</button>
+    <button class="b small" data-preset="loginBad">Вхід з неправильним паролем</button>
+    <button class="b small" data-preset="token">Отримати токен</button>
+    <button class="b small" data-preset="prot">Доступ з токеном</button>
+    <button class="b small" data-preset="protNo">Доступ без токена</button>
+    <button class="b small" data-preset="protFake">Підроблений токен</button>
+  </div>
+  <div class="reqbar">
+    <select id="reqMethod" aria-label="Метод"><option>GET</option><option>POST</option></select>
+    <div class="url"><span id="reqBase">http://localhost:3000</span><input type="text" id="reqPath" value="/login" aria-label="Шлях"></div>
+    <button class="b primary" id="reqSend">Надіслати</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <span style="font-size:.9rem;color:var(--muted)">Authorization</span>
+    <span class="seg" id="authSeg">
+      <button data-auth="none" aria-pressed="false">Без авторизації</button>
+      <button data-auth="basic" aria-pressed="true">Basic Auth</button>
+      <button data-auth="bearer" aria-pressed="false">Bearer Token</button>
+    </span>
+  </div>
+  <div class="row" id="authBasic" style="margin-top:10px">
+    <label class="f">Username <input type="text" id="authUser" style="width:180px"></label>
+    <label class="f">Password <input type="text" id="authPass" style="width:180px"></label>
+  </div>
+  <div id="authBearer" style="margin-top:10px" hidden>
+    <label class="f">Token <textarea id="authToken" spellcheck="false" style="min-height:70px"></textarea></label>
+  </div>
+  <p class="postman" id="postmanHint"></p>
+  <div class="thead" style="margin:14px 0 6px"><strong>Відповідь сервера</strong><span id="respStatus"></span></div>
+  <pre class="resp" id="respBody">Надішліть запит, щоб побачити відповідь.</pre>
+</section>
+
+<section class="panel">
+  <h2>Розбір токена</h2>
+  <p class="hint">Те саме, що показує jwt.io: заголовок, корисне навантаження і перевірка підпису ключем. Вставте токен або отримайте його запитом вище.</p>
+  <textarea id="jwtInput" spellcheck="false" style="min-height:80px" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…"></textarea>
+  <div class="row" style="margin-top:10px">
+    <label class="f">Secret для перевірки підпису <input type="text" id="jwtVerifySecret" style="width:240px"></label>
+    <a class="b small" href="https://jwt.io" target="_blank" rel="noopener" style="align-self:flex-end;text-decoration:none">Відкрити jwt.io</a>
+  </div>
+  <div id="jwtDecoded" style="margin-top:14px"></div>
+</section>
+
+<details class="qa">
+  <summary>Контрольні запитання</summary>
+  <dl>
+    <dt>Що таке JWT?</dt>
+    <dd>JSON Web Token — компактний підписаний рядок, яким сервер підтверджує особу користувача. Сервер не зберігає сесій: перевіряє підпис і бере дані з токена.</dd>
+    <dt>Структура токена</dt>
+    <dd>Три частини в Base64Url, розділені крапками: заголовок (header), корисне навантаження (payload) і підпис (signature).</dd>
+    <dt>Які дані зберігаються в заголовку?</dt>
+    <dd>Тип токена (typ: JWT) та алгоритм підпису (alg: HS256 у цій роботі).</dd>
+    <dt>Що може передаватися в корисному навантаженні?</dt>
+    <dd>Будь-які домовлені дані про користувача: тут логін і id. Також стандартні поля: iat (час видачі), exp (час завершення дії), sub, iss та інші. Payload лише закодований, а не зашифрований, тому паролі туди не кладуть.</dd>
+    <dt>Назвіть частини підпису</dt>
+    <dd>HMACSHA256(base64Url(header) + "." + base64Url(payload), secret). Тобто закодований заголовок, закодоване навантаження, секретний ключ і алгоритм із заголовка.</dd>
+    <dt>Опишіть схему автентифікації з JWT</dt>
+    <dd>Користувач передає логін і пароль серверу автентифікації, сервер перевіряє хеш пароля і видає токен. Далі кожен запит до API містить заголовок Authorization: Bearer &lt;token&gt;, а сервер перевіряє підпис і термін дії й лише тоді віддає дані.</dd>
+  </dl>
+</details>
+</main>
+
+<!-- ============ LAB 3: S-DES ============ -->
+<main id="tab-sdes" hidden>
+<section class="panel">
+  <h2>Спрощений DES (S-DES)</h2>
+  <p class="hint">8-бітний блок, 10-бітний ключ і два раунди: IP, F<sub>K</sub>, SW, F<sub>K</sub>, IP⁻¹. Для розшифрування підключі подаються у зворотному порядку: спершу K2, потім K1.</p>
+  <div class="row" style="align-items:flex-end">
+    <label class="f">Режим
+      <select id="sdMode"><option value="dec">Розшифрування</option><option value="enc">Шифрування</option></select></label>
+    <label class="f">Варіант
+      <select id="sdVar"></select></label>
+    <label class="f"><span id="sdInLabel">Криптограма (8 біт)</span>
+      <input type="text" id="sdIn" class="bitin" maxlength="8" inputmode="numeric" autocomplete="off"></label>
+    <label class="f">Ключ (10 біт)
+      <input type="text" id="sdKey" class="bitin k" maxlength="10" value="0011011101" inputmode="numeric" autocomplete="off"></label>
+    <label class="f">S-блоки
+      <select id="sdBox"><option value="manual">З методички</option><option value="std">Стандартні (Столлінгс)</option></select></label>
+  </div>
+  <p class="err" id="sdErr"></p>
+  <div class="sd-out" id="sdOut"></div>
+  <div class="row" style="margin-top:16px">
+    <button class="b primary" id="sdCopy">Скопіювати хід розв’язку</button>
+    <span class="note" id="sdNote" style="margin:0"></span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Генерація підключів K1 і K2</h2>
+  <div class="trace" id="sdKeys"></div>
+</section>
+
+<section class="panel">
+  <h2>Проміжні результати</h2>
+  <p class="hint"><span style="color:var(--plain);font-weight:600">Ліва половина L</span> і <span style="color:var(--cipher);font-weight:600">права половина R</span> позначені кольором.</p>
+  <div class="trace" id="sdTrace"></div>
+</section>
+
+<section class="panel">
+  <h2>S-блоки</h2>
+  <p class="hint">Рядок задають 1-й і 4-й біти входу, стовпець — 2-й і 3-й. <span style="color:var(--plain);font-weight:600">Перший раунд</span> і <span style="color:var(--cipher);font-weight:600">другий раунд</span> підсвічено.</p>
+  <div class="sboxes" id="sdBoxes"></div>
+  <p class="hint" id="sdBoxNote" style="margin-top:12px"></p>
+</section>
+</main>
+
+<!-- ============ LAB 4: DIFFIE-HELLMAN ============ -->
+<main id="tab-dh" hidden>
+<section class="panel">
+  <h2>Протокол Діффі-Хеллмана</h2>
+  <p class="hint">Аліса і Боб домовляються про спільний секретний ключ через відкритий канал. Числа p і g публічні, a і b кожен тримає в секреті.</p>
+  <div class="presets">
+    <button class="b small" id="dhPresetBook">Приклад з методички</button>
+    <button class="b small" id="dhPresetSmall">Випадкові невеликі числа</button>
+    <button class="b small" id="dhPresetBig">2048-бітне p (RFC 7919)</button>
+  </div>
+  <div class="dh-params">
+    <label class="f wide">Просте число p <input type="text" id="dhP" autocomplete="off"></label>
+    <label class="f">Генератор g <input type="text" id="dhG" autocomplete="off"></label>
+    <label class="f">Секрет Аліси a
+      <span class="inline-btn"><input type="text" id="dhA" autocomplete="off"><button class="b small" data-rand="dhA" aria-label="Випадкове a">🎲</button></span></label>
+    <label class="f">Секрет Боба b
+      <span class="inline-btn"><input type="text" id="dhB" autocomplete="off"><button class="b small" data-rand="dhB" aria-label="Випадкове b">🎲</button></span></label>
+  </div>
+  <p class="err" id="dhErr"></p>
+  <div class="row" style="margin-top:6px">
+    <label class="check"><input type="checkbox" id="dhEve"> Єва в каналі: атака «людина посередині»</label>
+  </div>
+  <div class="dh-params" id="dhEveParams" hidden style="margin-top:12px">
+    <label class="f">Секрет Єви для Аліси c₁
+      <span class="inline-btn"><input type="text" id="dhC1" autocomplete="off"><button class="b small" data-rand="dhC1" aria-label="Випадкове c1">🎲</button></span></label>
+    <label class="f">Секрет Єви для Боба c₂
+      <span class="inline-btn"><input type="text" id="dhC2" autocomplete="off"><button class="b small" data-rand="dhC2" aria-label="Випадкове c2">🎲</button></span></label>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Хід обміну</h2>
+  <div class="seq" id="dhSeq"></div>
+  <div id="dhVerdict" style="margin-top:16px"></div>
+</section>
+
+<section class="panel">
+  <h2>Перевірка ключа повідомленням</h2>
+  <p class="hint" id="dhMsgHint"></p>
+  <div class="msggrid" id="dhMsgGrid">
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--plain)"></span>Аліса пише</strong></div>
+      <textarea id="dhMsgA" spellcheck="false">Бобе, переказую тобі 500 грн на картку 4149 0000 1111 2222.</textarea>
+      <div class="hexbox" id="dhHexA"></div>
+    </div>
+    <div class="tbox" id="dhEveCol">
+      <div class="thead"><strong><span class="tag" style="background:var(--bad)"></span>Єва читає і змінює</strong></div>
+      <textarea id="dhMsgE" spellcheck="false"></textarea>
+      <div class="hexbox" id="dhHexE"></div>
+    </div>
+    <div class="tbox">
+      <div class="thead"><strong><span class="tag" style="background:var(--cipher)"></span>Боб отримує</strong></div>
+      <textarea id="dhMsgB" readonly></textarea>
+      <div class="note" id="dhMsgNote" style="margin:0"></div>
+    </div>
+  </div>
+</section>
+
+<details class="qa">
+  <summary>Контрольні запитання</summary>
+  <dl>
+    <dt>Що таке алгоритм Діффі-Хеллмана?</dt>
+    <dd>Протокол, за яким дві сторони отримують спільний секретний ключ, обмінюючись лише відкритими значеннями. Його стійкість спирається на складність дискретного логарифмування: з g<sup>a</sup> mod p важко знайти a.</dd>
+    <dt>Схема обміну ключами</dt>
+    <dd>Сторони домовляються про p і g. Аліса обирає секрет a і надсилає A = g<sup>a</sup> mod p, Боб обирає b і надсилає B = g<sup>b</sup> mod p. Аліса обчислює B<sup>a</sup> mod p, Боб — A<sup>b</sup> mod p, і обидва отримують K = g<sup>ab</sup> mod p.</dd>
+    <dt>Що таке атака «людина посередині»?</dt>
+    <dd>Зловмисник непомітно стає між сторонами, перехоплює їхні повідомлення і підставляє свої. Кожна сторона вважає, що говорить напряму з іншою.</dd>
+    <dt>Які властивості інформації порушуються?</dt>
+    <dd>Конфіденційність (Єва читає повідомлення), цілісність (може їх змінювати) і автентичність (Боб не може перевірити, що повідомлення справді від Аліси).</dd>
+    <dt>Схема обміну при атаці</dt>
+    <dd>Єва перехоплює A і надсилає Бобу своє C₁ = g<sup>c₁</sup> mod p, перехоплює B і надсилає Алісі C₂ = g<sup>c₂</sup> mod p. Аліса отримує ключ g<sup>a·c₂</sup>, Боб — g<sup>b·c₁</sup>, і обидва ці ключі знає Єва. Захист — автентифікація відкритих ключів, наприклад сертифікатами або цифровим підписом.</dd>
+  </dl>
+</details>
+</main>
+
+<!-- ============ JOURNAL ============ -->
+<main id="tab-journal" hidden>
+<section class="panel">
+  <h2>Журнал дій</h2>
+  <p class="hint">Усі дії з файлами, зміщеннями та ключами записуються сюди автоматично. Скопіюйте журнал у звіт.</p>
+  <ul id="log"></ul>
+  <div class="row">
+    <button class="b primary" id="logCopy">Скопіювати журнал</button>
+    <button class="b" id="logClear">Очистити</button>
+    <span class="note" id="logNote" style="margin:0"></span>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---------- alphabets and reference frequencies (%) ---------- */
+const ALPHA = {
+  uk:{ letters:"АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ", top:"О",
+    freq:{А:7.2,Б:1.6,В:5.4,Г:1.6,Ґ:0.01,Д:3.0,Е:4.8,Є:0.4,Ж:0.9,З:2.3,И:6.1,І:5.7,Ї:0.9,Й:1.2,К:3.5,Л:3.5,М:2.9,Н:6.5,О:9.4,П:2.9,Р:4.7,С:4.1,Т:5.5,У:3.3,Ф:0.3,Х:1.2,Ц:0.9,Ч:1.5,Ш:0.8,Щ:0.3,Ь:1.7,Ю:0.8,Я:2.9}},
+  en:{ letters:"ABCDEFGHIJKLMNOPQRSTUVWXYZ", top:"E",
+    freq:{A:8.17,B:1.49,C:2.78,D:4.25,E:12.7,F:2.23,G:2.02,H:6.09,I:6.97,J:0.15,K:0.77,L:4.03,M:2.41,N:6.75,O:7.51,P:1.93,Q:0.1,R:5.99,S:6.33,T:9.06,U:2.76,V:0.98,W:2.36,X:0.15,Y:1.97,Z:0.07}}
+};
+for (const a of Object.values(ALPHA)){
+  a.arr=[...a.letters];
+  const s=a.arr.reduce((t,l)=>t+a.freq[l],0);
+  a.ref=a.arr.map(l=>a.freq[l]/s*100);
+}
+
+const SAMPLE = "Криптографія — наука про методи забезпечення конфіденційності та цілісності інформації. Одним із найстаріших шифрів вважають шифр Цезаря: кожну літеру відкритого тексту замінюють літерою, що стоїть на фіксовану кількість позицій далі в алфавіті. Такий шифр легко зламати частотним аналізом, адже частоти літер у зашифрованому тексті залишаються такими самими, як і у відкритому, лише зсуваються вздовж алфавіту. Тому для надійного захисту інформації сучасні системи використовують складніші алгоритми, які поєднують підстановку і перестановку.";
+
+/* ---------- core crypto ---------- */
+const mod=(a,n)=>((a%n)+n)%n;
+function caesar(text,k,A){
+  const n=A.arr.length;
+  let out="";
+  for (const ch of text){
+    const up=ch.toUpperCase(), i=A.letters.indexOf(up);
+    if (i<0 || up.length!==1){ out+=ch; continue; }
+    const c=A.arr[mod(i+k,n)];
+    out+= ch===up ? c : c.toLowerCase();
+  }
+  return out;
+}
+function counts(text,A){
+  const c=new Array(A.arr.length).fill(0); let total=0;
+  for (const ch of text){ const i=A.letters.indexOf(ch.toUpperCase()); if(i>=0){c[i]++;total++;} }
+  return {c,total,pct:c.map(v=>total?v/total*100:0)};
+}
+function detectAlpha(text){
+  const u=counts(text,ALPHA.uk).total, e=counts(text,ALPHA.en).total;
+  return e>u ? "en" : "uk";
+}
+function chiFor(cnt,A,k){
+  const n=A.arr.length; let chi=0;
+  for (let i=0;i<n;i++){
+    const obs=cnt.c[mod(i+k,n)], exp=cnt.total*Math.max(A.ref[i],0.05)/100;
+    chi+=(obs-exp)**2/exp;
+  }
+  return chi;
+}
+function topIndex(arr){ let b=0; arr.forEach((v,i)=>{ if(v>arr[b]) b=i; }); return b; }
+
+/* ---------- state ---------- */
+const st={alpha:"uk",k:3,secret:false,secretK:null,rot:0,srcName:"text.txt",encName:null};
+const A=()=>ALPHA[st.alpha];
+const N=()=>A().arr.length;
+const getK=()=>st.secret?st.secretK:st.k;
+const baseName=()=>st.srcName.replace(/\.[^.]*$/,"");
+
+/* ---------- log ---------- */
+const logItems=[];
+function log(msg){
+  const t=new Date();
+  logItems.push({t,msg});
+  const li=document.createElement("li");
+  li.innerHTML=`<time>${t.toLocaleTimeString("uk-UA")}</time><span></span>`;
+  li.lastChild.textContent=msg;
+  $("log").appendChild(li);
+}
+
+/* ---------- colours (literal values so PNG export works) ---------- */
+function cols(){
+  const cs=getComputedStyle(document.documentElement), g=v=>cs.getPropertyValue(v).trim();
+  return {panel:g("--panel"),ink:g("--ink"),muted:g("--muted"),line:g("--line"),plain:g("--plain"),cipher:g("--cipher"),ref:g("--ref")};
+}
+
+/* ---------- histogram ---------- */
+function hist(el,letters,series,label,emptyMsg){
+  if (!series.length || series.every(s=>s.values.every(v=>v===0))){
+    el.innerHTML=`<div class="empty">${emptyMsg||"Немає літер для підрахунку"}</div>`; return;
+  }
+  const c=cols(), n=letters.length, bw=24, pad=10, W=n*bw+pad*2, H=210, top=26, base=H-30;
+  const max=Math.max(1,...series.flatMap(s=>s.values));
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">`;
+  s+=`<rect width="${W}" height="${H}" fill="${c.panel}"/>`;
+  for (let p=5;p<max;p+=5){ const y=base-p/max*(base-top);
+    s+=`<line x1="${pad}" x2="${W-pad}" y1="${y}" y2="${y}" stroke="${c.line}" stroke-dasharray="2 3"/>`;
+    s+=`<text x="${pad+2}" y="${y-3}" font-size="9" fill="${c.muted}" font-family="Onest,sans-serif">${p}%</text>`; }
+  series.forEach((ser,si)=>{
+    const w = series.length>1 && si>0 ? 10 : 18;
+    ser.values.forEach((v,i)=>{
+      const h=v/max*(base-top), x=pad+i*bw+(bw-w)/2;
+      s+=`<rect x="${x}" y="${base-h}" width="${w}" height="${h}" rx="2" fill="${ser.color}"><title>${letters[i]}: ${v.toFixed(2)}% ${ser.name||""}</title></rect>`;
+    });
+  });
+  const lab=series[series.length-1].values;
+  [...lab.keys()].sort((a,b)=>lab[b]-lab[a]).slice(0,3).forEach(i=>{
+    if(!lab[i]) return;
+    const y=base-lab[i]/max*(base-top)-5;
+    s+=`<text x="${pad+i*bw+bw/2}" y="${y}" text-anchor="middle" font-size="10" fill="${c.ink}" font-family="Onest,sans-serif">${lab[i].toFixed(1)}</text>`;
+  });
+  s+=`<line x1="${pad}" x2="${W-pad}" y1="${base}" y2="${base}" stroke="${c.muted}"/>`;
+  letters.forEach((l,i)=>{ s+=`<text x="${pad+i*bw+bw/2}" y="${H-11}" text-anchor="middle" font-size="12" font-weight="500" fill="${c.ink}" font-family="Onest,sans-serif">${l}</text>`; });
+  el.innerHTML=s+"</svg>";
+}
+
+/* ---------- disk ---------- */
+function buildDisk(){
+  const L=A().arr, n=L.length, a=360/n;
+  let s=`<circle r="162" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>`;
+  s+=`<circle r="116" fill="var(--bg)" stroke="var(--line)"/>`;
+  s+=`<circle r="72" fill="var(--panel)" stroke="var(--line)"/>`;
+  L.forEach((l,i)=>{ s+=`<text transform="rotate(${i*a}) translate(0,-135)" text-anchor="middle" dominant-baseline="middle" font-family="Unbounded,sans-serif" font-size="15" font-weight="500" fill="var(--plain)">${l}</text>`; });
+  s+=`<g id="diskInner">`;
+  L.forEach((l,i)=>{ s+=`<text data-j="${i}" transform="rotate(${i*a}) translate(0,-94)" text-anchor="middle" dominant-baseline="middle" font-family="Unbounded,sans-serif" font-size="14" font-weight="500" fill="var(--cipher)">${l}<title>Поставити ${l} навпроти ${L[0]}</title></text>`; });
+  s+=`</g>`;
+  s+=`<path d="M-9,-168 L9,-168 L0,-153 Z" fill="var(--ink)"/>`;
+  s+=`<rect x="-16" y="-150" width="32" height="72" rx="10" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<text id="diskK" y="-6" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="26" font-weight="700" fill="var(--ink)"></text>`;
+  s+=`<text id="diskPair" y="22" text-anchor="middle" font-family="Onest,sans-serif" font-size="14" fill="var(--muted)"></text>`;
+  $("disk").innerHTML=s;
+  st.rot=0;
+  $("diskInner").addEventListener("click",e=>{
+    const t=e.target.closest("text[data-j]"); if(!t||st.secret) return;
+    setK(+t.dataset.j);
+  });
+}
+function updateDisk(){
+  const n=N(), a=360/n, inner=$("diskInner");
+  if (st.secret){
+    inner.classList.add("veiled");
+    $("diskK").textContent="k = ?";
+    $("diskPair").textContent="зміщення приховане";
+    return;
+  }
+  inner.classList.remove("veiled");
+  const target=-st.k*a;
+  const d=mod(target-st.rot+180,360)-180;
+  st.rot+=d;
+  inner.style.transform=`rotate(${st.rot}deg)`;
+  const L=A().arr;
+  $("diskK").textContent=`k = ${st.k}`;
+  $("diskPair").textContent=`${L[0]} → ${L[mod(st.k,n)]}`;
+}
+
+/* ---------- caesar UI ---------- */
+function setK(k,silent){
+  st.k=mod(k,N());
+  $("kInput").value=st.k;
+  updateDisk();
+}
+function renderHists(){
+  const Al=A(), sc=counts($("src").value,Al), ec=counts($("enc").value,Al), c=cols();
+  hist($("histSrc"),Al.arr,[{values:sc.pct,color:c.plain}],"Гістограма вихідного тексту","Вихідний текст не містить літер обраного алфавіту");
+  hist($("histEnc"),Al.arr,[{values:ec.pct,color:c.cipher}],"Гістограма зашифрованого тексту","Зашифруйте текст, щоб побачити його гістограму");
+  const note=$("histNote");
+  if (!sc.total || !ec.total){ note.textContent="Після шифрування тут з’явиться порівняння гістограм."; return; }
+  const si=topIndex(sc.pct), ei=topIndex(ec.pct), n=N(), shift=mod(ei-si,n);
+  const X=Al.arr[si], Y=Al.arr[ei];
+  let t=`Спільне: обидві гістограми мають однаковий набір висот стовпчиків, бо кожна літера замінюється завжди одною й тією самою літерою. Відмінне: стовпчики переставлені вздовж алфавіту. Найчастіша літера вихідного тексту — ${X} (${sc.pct[si].toFixed(1)} %), зашифрованого — ${Y} (${ec.pct[ei].toFixed(1)} %).`;
+  if (st.secret) t+=` Порахуйте, на скільки позицій ${Y} стоїть після ${X} в алфавіті: це і є зміщення.`;
+  else t+=` ${Y} стоїть на ${shift} позицій після ${X}, тож весь профіль зсунуто на ${shift}.`;
+  note.textContent=t;
+}
+function renderAnalysis(){
+  const Al=A(), n=N(), c=cols(), ec=counts($("enc").value,Al);
+  const k=+$("anK").value;
+  $("anKVal").textContent=k;
+  const shifted=Al.arr.map((_,i)=>ec.pct[mod(i+k,n)]);
+  hist($("anChart"),Al.arr,[{values:Al.ref,color:c.ref,name:"(мова)"},{values:shifted,color:c.cipher,name:"(шифротекст)"}],"Порівняння з еталоном","Потрібен зашифрований текст. Зашифруйте або відкрийте файл.");
+  $("anPreview").value=ec.total? caesar($("enc").value,-k,Al).slice(0,500):"";
+  // strip
+  if (!ec.total){ $("anStrip").innerHTML=""; $("anHint").textContent="Спершу отримайте зашифрований текст."; return; }
+  const chis=Al.arr.map((_,kk)=>chiFor(ec,Al,kk)), mn=Math.min(...chis), best=chis.indexOf(mn);
+  const bw=10, W=n*bw, H=56;
+  let s=`<svg viewBox="0 0 ${W} ${H+14}" aria-label="Оцінка збігу для кожного зміщення">`;
+  chis.forEach((v,i)=>{
+    const h=Math.max(2,(mn/v)*H), col=i===k?c.cipher:(i===best?c.plain:c.ref);
+    s+=`<rect data-k="${i}" x="${i*bw+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="1" fill="${col}"><title>k = ${i}</title></rect>`;
+  });
+  s+=`<text x="0" y="${H+12}" font-size="8" fill="${c.muted}">0</text><text x="${W}" y="${H+12}" font-size="8" text-anchor="end" fill="${c.muted}">${n-1}</text></svg>`;
+  $("anStrip").innerHTML=s;
+  const ti=topIndex(ec.pct), ri=Al.arr.indexOf(Al.top), guess=mod(ti-ri,n);
+  const lang=st.alpha==="uk"?"українській":"англійській";
+  $("anHint").textContent=`Найчастіша літера шифротексту — ${Al.arr[ti]}. У ${lang} мові найчастіша — ${Al.top}. Якщо ${Al.arr[ti]} — це зашифрована ${Al.top}, то зміщення дорівнює ${guess}. Перевірте: при k = ${guess} стовпчики мають лягти на сірі, а текст у перегляді — стати читабельним.`;
+}
+function renderAll(){ renderHists(); renderAnalysis(); }
+
+function setAlpha(a,silent){
+  st.alpha=a; $("alphaSel").value=a;
+  $("kInput").max=N()-1; $("anK").max=N()-1;
+  if (+$("anK").value>N()-1) $("anK").value=0;
+  if (st.secret) st.secretK=1+Math.floor(Math.random()*(N()-1));
+  st.k=mod(st.k,N());
+  buildDisk(); setK(st.k); renderAll();
+  if(!silent) log(`Обрано алфавіт: ${a==="uk"?"український":"англійський"} (${N()} літер).`);
+}
+
+/* ---------- files ---------- */
+async function readFile(file){
+  const buf=await file.arrayBuffer();
+  try { return new TextDecoder("utf-8",{fatal:true}).decode(buf).replace(/^\uFEFF/,""); }
+  catch { return new TextDecoder("windows-1251").decode(buf); }
+}
+function download(text,name){
+  const blob=new Blob(["\uFEFF"+text],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const saveNames={
+  src:()=>st.srcName, enc:()=>st.encName||`${baseName()}_enc.txt`, dec:()=>`${baseName()}_dec.txt`,
+  pSrc:()=>"perm_src.txt", pEnc:()=>"perm_enc.txt", pDec:()=>"perm_dec.txt"
+};
+document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{
+  const id=b.dataset.save, name=saveNames[id]();
+  if(!$(id).value){ return; }
+  download($(id).value,name); log(`Збережено файл ${name}.`);
+}));
+document.querySelectorAll("[data-png]").forEach(b=>b.addEventListener("click",()=>{
+  const svg=$(b.dataset.png).querySelector("svg"); if(!svg) return;
+  const xml=new XMLSerializer().serializeToString(svg);
+  const img=new Image(), W=+svg.getAttribute("width"), H=+svg.getAttribute("height");
+  img.onload=()=>{
+    const cv=document.createElement("canvas"); cv.width=W*2; cv.height=H*2;
+    const ctx=cv.getContext("2d"); ctx.scale(2,2); ctx.drawImage(img,0,0);
+    cv.toBlob(bl=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(bl);
+      const name=`${b.dataset.png}.png`; a.download=name; a.click(); log(`Збережено гістограму ${name}.`); });
+  };
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+}));
+
+$("srcFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  $("src").value=await readFile(f); st.srcName=f.name; st.encName=null;
+  $("srcName").textContent=f.name; $("encName").textContent=""; $("decName").textContent="";
+  log(`Відкрито вихідний файл ${f.name}.`);
+  const a=detectAlpha($("src").value); if(a!==st.alpha) setAlpha(a); else renderAll();
+  e.target.value="";
+});
+$("encFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  $("enc").value=await readFile(f); st.encName=f.name; $("encName").textContent=f.name;
+  log(`Відкрито зашифрований файл ${f.name}.`);
+  const a=detectAlpha($("enc").value); if(a!==st.alpha) setAlpha(a); else renderAll();
+  e.target.value="";
+});
+
+/* ---------- caesar events ---------- */
+$("alphaSel").addEventListener("change",e=>setAlpha(e.target.value));
+$("kInput").addEventListener("change",e=>setK(parseInt(e.target.value,10)||0));
+$("kMinus").addEventListener("click",()=>setK(st.k-1));
+$("kPlus").addEventListener("click",()=>setK(st.k+1));
+$("secretChk").addEventListener("change",e=>{
+  st.secret=e.target.checked;
+  $("secretRow").hidden=!st.secret;
+  ["kInput","kMinus","kPlus"].forEach(id=>$(id).disabled=st.secret);
+  if(st.secret){ st.secretK=1+Math.floor(Math.random()*(N()-1)); log("Увімкнено приховане зміщення (програма вибрала його випадково)."); }
+  else log("Вимкнено приховане зміщення.");
+  updateDisk(); renderHists();
+});
+$("rerollBtn").addEventListener("click",()=>{ st.secretK=1+Math.floor(Math.random()*(N()-1)); log("Програма вибрала нове приховане зміщення."); });
+$("revealBtn").addEventListener("click",()=>{
+  $("matchNote").className="note"; $("matchNote").textContent=`Приховане зміщення програми: k = ${st.secretK}.`;
+  log(`Перевірка: приховане зміщення програми k = ${st.secretK}.`);
+});
+$("encBtn").addEventListener("click",()=>{
+  const src=$("src").value; if(!src.trim()){ $("matchNote").className="note bad"; $("matchNote").textContent="Вихідний текст порожній. Вставте текст або відкрийте файл."; return; }
+  $("enc").value=caesar(src,getK(),A());
+  st.encName=`${baseName()}_enc.txt`; $("encName").textContent=st.encName;
+  $("matchNote").className="note"; $("matchNote").textContent="";
+  log(st.secret?`Зашифровано ${st.srcName} прихованим зміщенням → ${st.encName}.`:`Зашифровано ${st.srcName} зі зміщенням k = ${st.k} → ${st.encName}.`);
+  renderAll();
+});
+function checkMatch(){
+  const src=$("src").value, dec=$("dec").value, n=$("matchNote");
+  if(!src||!dec){ n.textContent=""; return; }
+  if(src===dec){ n.className="note ok"; n.textContent="Розшифрований текст повністю збігається з вихідним."; }
+  else { n.className="note bad"; n.textContent="Розшифрований текст відрізняється від вихідного. Перевірте зміщення."; }
+}
+$("decBtn").addEventListener("click",()=>{
+  if(!$("enc").value) return;
+  $("dec").value=caesar($("enc").value,-getK(),A());
+  $("decName").textContent=`${baseName()}_dec.txt`;
+  log(`Розшифровано програмою ${st.encName||"зашифрований текст"} → ${baseName()}_dec.txt.`);
+  checkMatch();
+});
+$("src").addEventListener("input",()=>{ renderHists(); checkMatch(); });
+$("enc").addEventListener("input",renderAll);
+$("dec").addEventListener("input",checkMatch);
+$("anK").addEventListener("input",renderAnalysis);
+$("anStrip").addEventListener("click",e=>{ const r=e.target.closest("rect[data-k]"); if(r){ $("anK").value=r.dataset.k; renderAnalysis(); } });
+$("anAuto").addEventListener("click",()=>{
+  const ec=counts($("enc").value,A()); if(!ec.total) return;
+  const chis=A().arr.map((_,k)=>chiFor(ec,A(),k));
+  $("anK").value=chis.indexOf(Math.min(...chis)); renderAnalysis();
+});
+$("anApply").addEventListener("click",()=>{
+  if(!$("enc").value) return;
+  const k=+$("anK").value;
+  $("dec").value=caesar($("enc").value,-k,A());
+  $("decName").textContent=`${baseName()}_dec.txt`;
+  log(`Розшифровано вручну за гістограмами: визначене зміщення k = ${k}.`);
+  checkMatch();
+});
+
+/* ---------- transposition ---------- */
+const ORDER_ALPHA=ALPHA.uk.letters+ALPHA.en.letters;
+function parseKey(key){
+  key=key.trim();
+  if(!key) throw new Error("Введіть ключ.");
+  if(/^[\d\s,;]+$/.test(key)){
+    const nums=key.split(/[\s,;]+/).filter(Boolean).map(Number), m=nums.length;
+    if(m<2) throw new Error("Ключ має містити щонайменше 2 стовпці.");
+    const sorted=[...nums].sort((a,b)=>a-b);
+    if(!sorted.every((v,i)=>v===i+1)) throw new Error(`Числовий ключ має бути перестановкою чисел від 1 до ${m}.`);
+    return {labels:nums.map(String), rank:nums.map(v=>v-1)};
+  }
+  const chars=[...key.replace(/\s+/g,"")];
+  if(chars.length<2) throw new Error("Ключ має містити щонайменше 2 символи.");
+  const pos=ch=>{ const i=ORDER_ALPHA.indexOf(ch.toUpperCase()); return i<0?1000+ch.codePointAt(0):i; };
+  const idx=chars.map((_,i)=>i).sort((a,b)=>pos(chars[a])-pos(chars[b])||a-b);
+  const rank=new Array(chars.length); idx.forEach((col,r)=>rank[col]=r);
+  return {labels:chars.map(c=>c.toUpperCase()), rank};
+}
+function readOrder(rank){ const o=[]; rank.forEach((r,col)=>o[r]=col); return o; }
+function transEnc(text,K){
+  const t=[...text], m=K.rank.length; let out="";
+  for(const col of readOrder(K.rank)) for(let i=col;i<t.length;i+=m) out+=t[i];
+  return out;
+}
+function transDec(text,K){
+  const t=[...text], L=t.length, m=K.rank.length, full=Math.floor(L/m), rem=L%m;
+  const cols=new Array(m); let p=0;
+  for(const col of readOrder(K.rank)){ const len=full+(col<rem?1:0); cols[col]=t.slice(p,p+len); p+=len; }
+  let out=""; for(let r=0;r<full+(rem?1:0);r++) for(let c=0;c<m;c++) if(cols[c][r]!==undefined) out+=cols[c][r];
+  return out;
+}
+function prepSrc(){ const s=$("pSrc").value; return $("pStrip").checked? s.replace(/\s+/g,"") : s; }
+function renderGrid(){
+  const el=$("pGrid"); let K;
+  try{ K=parseKey($("pKey").value); $("pErr").textContent=""; }catch(e){ $("pErr").textContent=e.message; el.innerHTML=""; return null; }
+  const t=[...prepSrc()], m=K.rank.length, rows=Math.ceil(t.length/m), show=Math.min(rows,12);
+  let h="<table class='grid'><tr>"+K.labels.map((l,i)=>`<th>${l}<small>${K.rank[i]+1}</small></th>`).join("")+"</tr>";
+  for(let r=0;r<show;r++){ h+="<tr>"; for(let c=0;c<m;c++){ const ch=t[r*m+c]; h+=`<td>${ch===undefined?"":ch===" "?"␣":ch.replace(/[<&]/g,x=>x==="<"?"&lt;":"&amp;")}</td>`; } h+="</tr>"; }
+  h+="</table>";
+  if(rows>show) h+=`<p class="hint" style="margin-top:8px">Показано перші ${show} з ${rows} рядків.</p>`;
+  el.innerHTML=h; return K;
+}
+function renderPermHists(){
+  const Al=ALPHA[detectAlpha($("pSrc").value+$("pEnc").value)], c=cols();
+  hist($("pHistSrc"),Al.arr,[{values:counts($("pSrc").value,Al).pct,color:c.plain}],"Гістограма вихідного тексту");
+  hist($("pHistEnc"),Al.arr,[{values:counts($("pEnc").value,Al).pct,color:c.cipher}],"Гістограма зашифрованого тексту","Зашифруйте текст, щоб побачити гістограму");
+}
+function pCheck(){
+  const n=$("pMatch"), a=prepSrc(), b=$("pDec").value;
+  if(!a||!b){ n.textContent=""; return; }
+  n.className= a===b?"note ok":"note bad";
+  n.textContent= a===b?"Розшифрований текст збігається з вихідним.":"Розшифрований текст відрізняється від вихідного. Перевірте ключ.";
+}
+$("pEncBtn").addEventListener("click",()=>{
+  const K=renderGrid(); if(!K) return;
+  if(!prepSrc()){ $("pErr").textContent="Вихідний текст порожній."; return; }
+  $("pEnc").value=transEnc(prepSrc(),K);
+  log(`Перестановка: зашифровано з ключем «${$("pKey").value.trim()}» (${K.rank.length} стовпців).`);
+  renderPermHists(); pCheck();
+});
+$("pDecBtn").addEventListener("click",()=>{
+  let K; try{ K=parseKey($("pKey").value); }catch(e){ $("pErr").textContent=e.message; return; }
+  if(!$("pEnc").value) return;
+  $("pDec").value=transDec($("pEnc").value,K);
+  log(`Перестановка: розшифровано з ключем «${$("pKey").value.trim()}».`);
+  pCheck();
+});
+["pKey","pSrc"].forEach(id=>$(id).addEventListener("input",()=>{ renderGrid(); renderPermHists(); pCheck(); }));
+$("pStrip").addEventListener("change",()=>{ renderGrid(); pCheck(); });
+$("pEnc").addEventListener("input",renderPermHists);
+$("pDec").addEventListener("input",pCheck);
+$("pSrcFile").addEventListener("change",async e=>{ const f=e.target.files[0]; if(!f) return; $("pSrc").value=await readFile(f); log(`Перестановка: відкрито файл ${f.name}.`); renderGrid(); renderPermHists(); e.target.value=""; });
+$("pEncFile").addEventListener("change",async e=>{ const f=e.target.files[0]; if(!f) return; $("pEnc").value=await readFile(f); log(`Перестановка: відкрито зашифрований файл ${f.name}.`); renderPermHists(); e.target.value=""; });
+
+/* =====================================================================
+   SHARED: SHA-256, HMAC-SHA256, Base64Url (pure JS, works on file://)
+   ===================================================================== */
+const utf8=s=>new TextEncoder().encode(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const K256=new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256Bytes(msg){
+  const l=msg.length, total=((l+9+63)>>6)<<6, buf=new Uint8Array(total);
+  buf.set(msg); buf[l]=0x80;
+  const dv=new DataView(buf.buffer);
+  dv.setUint32(total-8,Math.floor(l/0x20000000)); dv.setUint32(total-4,(l*8)>>>0);
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const W=new Uint32Array(64), rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<total;o+=64){
+    for(let i=0;i<16;i++) W[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){
+      const s0=rotr(W[i-15],7)^rotr(W[i-15],18)^(W[i-15]>>>3), s1=rotr(W[i-2],17)^rotr(W[i-2],19)^(W[i-2]>>>10);
+      W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0;
+    }
+    let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i=0;i<64;i++){
+      const t1=(h+(rotr(e,6)^rotr(e,11)^rotr(e,25))+((e&f)^(~e&g))+K256[i]+W[i])>>>0;
+      const t2=((rotr(a,2)^rotr(a,13)^rotr(a,22))+((a&b)^(a&c)^(b&c)))>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h;
+  }
+  const out=new Uint8Array(32), odv=new DataView(out.buffer);
+  H.forEach((v,i)=>odv.setUint32(i*4,v)); return out;
+}
+const toHex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
+const sha256Hex=s=>toHex(sha256Bytes(utf8(s)));
+function hmacSha256(key,msg){
+  let k=key.length>64?sha256Bytes(key):key; const kp=new Uint8Array(64); kp.set(k);
+  const inner=new Uint8Array(64+msg.length), outer=new Uint8Array(96);
+  for(let i=0;i<64;i++){ inner[i]=kp[i]^0x36; outer[i]=kp[i]^0x5c; }
+  inner.set(msg,64); outer.set(sha256Bytes(inner),64);
+  return sha256Bytes(outer);
+}
+const b64u=bytes=>{ let s=""; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const b64uDecode=str=>{ str=str.replace(/-/g,"+").replace(/_/g,"/"); while(str.length%4) str+="="; return Uint8Array.from(atob(str),c=>c.charCodeAt(0)); };
+function downloadRaw(text,name,type){
+  const blob=new Blob([text],{type:type||"application/json;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* =====================================================================
+   LAB 2: JWT
+   ===================================================================== */
+const JW={
+  users:[
+    {who:"Ви",login:"Ivanenko",pass:"Ivan",id:14},
+    {who:"Попередній у списку",login:"Petrenko",pass:"Petro",id:13},
+    {who:"Наступний у списку",login:"Sydorenko",pass:"Oksana",id:15}
+  ],
+  real:null, auth:"basic", lastToken:"", expTouched:false
+};
+function jwtSignHS256(payload,secret){
+  const h=b64u(utf8(JSON.stringify({alg:"HS256",typ:"JWT"}))), p=b64u(utf8(JSON.stringify(payload)));
+  return `${h}.${p}.${b64u(hmacSha256(utf8(secret),utf8(h+"."+p)))}`;
+}
+function jwtInspect(token,secret){
+  const parts=token.trim().split(".");
+  if(parts.length!==3) return {error:"Токен має складатися з трьох частин, розділених крапками."};
+  let header,payload;
+  try{ header=JSON.parse(new TextDecoder().decode(b64uDecode(parts[0]))); payload=JSON.parse(new TextDecoder().decode(b64uDecode(parts[1]))); }
+  catch{ return {error:"Не вдалося декодувати Base64Url або JSON. Перевірте, чи токен скопійовано повністю."}; }
+  const expected=b64u(hmacSha256(utf8(secret),utf8(parts[0]+"."+parts[1])));
+  const now=Math.floor(Date.now()/1000);
+  return {parts,header,payload,sigOk:header.alg==="HS256"&&expected===parts[2],expired:payload.exp!==undefined&&now>=payload.exp,left:payload.exp!==undefined?payload.exp-now:null};
+}
+const jwtSecret=()=>$("jwtSecret").value;
+const jwtExpSeconds=()=>Math.max(1,parseInt($("jwtExp").value,10)||1)*(+$("jwtExpUnit").value);
+
+function renderUsers(){
+  const tb=$("usersTable").tBodies[0];
+  tb.innerHTML=JW.users.map((u,i)=>`<tr>
+    <td>${u.who}</td>
+    <td><input type="text" data-u="${i}" data-f="login" value="${esc(u.login)}" aria-label="Логін, ${u.who}"></td>
+    <td><input type="text" data-u="${i}" data-f="pass" value="${esc(u.pass)}" aria-label="Пароль, ${u.who}"></td>
+    <td><input type="number" data-u="${i}" data-f="id" value="${u.id}" min="1" aria-label="id, ${u.who}"></td>
+    <td class="wrapnum" style="font-size:.8rem" data-hash="${i}">${sha256Hex(u.pass)}</td></tr>`).join("");
+}
+function syncDerived(){
+  const me=JW.users[0];
+  if($("jwtSecretAuto").checked) $("jwtSecret").value=`${me.pass.trim()}${me.login.trim()}`;
+  if(!JW.expTouched) $("jwtExp").value=me.id;
+  $("jwtVerifySecret").value=jwtSecret();
+  updatePostmanHint(); renderJwtDecoded();
+}
+$("usersTable").addEventListener("input",e=>{
+  const t=e.target; if(!t.dataset.f) return;
+  const u=JW.users[+t.dataset.u];
+  u[t.dataset.f]=t.dataset.f==="id"?(parseInt(t.value,10)||0):t.value;
+  if(t.dataset.f==="pass") $("usersTable").querySelector(`[data-hash="${t.dataset.u}"]`).textContent=sha256Hex(u.pass);
+  syncDerived();
+});
+$("jwtSecretAuto").addEventListener("change",syncDerived);
+$("jwtSecret").addEventListener("input",()=>{ $("jwtSecretAuto").checked=false; $("jwtVerifySecret").value=jwtSecret(); renderJwtDecoded(); });
+$("jwtExp").addEventListener("input",()=>{ JW.expTouched=true; });
+$("cfgDownload").addEventListener("click",()=>{
+  const cfg={secret:jwtSecret(),expiresInSeconds:jwtExpSeconds(),users:JW.users.map(u=>({id:+u.id,login:u.login.trim(),passwordHash:sha256Hex(u.pass)}))};
+  downloadRaw(JSON.stringify(cfg,null,2)+"\n","config.json");
+  log("Лаб 2: збережено config.json з хешами паролів для server.js.");
+});
+
+/* --- simulated server: mirrors server.js --- */
+function simServer(method,path,auth){
+  const p=(path.split("?")[0].replace(/\/+$/,""))||"/";
+  const routes={"/login":"GET","/token":"POST","/protected":"GET"};
+  if(routes[p]!==method) return {status:404,text:`Cannot ${method} ${p}`};
+  const basic=()=>{
+    if(auth.type!=="basic") return {fail:{status:401,body:{error:"Потрібна авторизація: передайте логін і пароль (Basic Auth)"}}};
+    const hash=sha256Hex(auth.pass);
+    const user=JW.users.find(u=>u.login.trim()===auth.user&&sha256Hex(u.pass)===hash);
+    return user?{user}:{fail:{status:401,body:{error:"Невірний логін або пароль"}}};
+  };
+  if(p==="/login"){ const r=basic(); if(r.fail) return r.fail; return {status:200,body:{message:`Користувача ${r.user.login.trim()} (id ${r.user.id}) успішно авторизовано`}}; }
+  if(p==="/token"){
+    const r=basic(); if(r.fail) return r.fail;
+    const iat=Math.floor(Date.now()/1000), exp=jwtExpSeconds();
+    return {status:200,body:{token:jwtSignHS256({login:r.user.login.trim(),id:+r.user.id,iat,exp:iat+exp},jwtSecret()),expiresInSeconds:exp}};
+  }
+  if(auth.type!=="bearer"||!auth.token.trim()) return {status:401,body:{error:"Токен відсутній. Передайте Authorization: Bearer <token>"}};
+  const t=jwtInspect(auth.token,jwtSecret());
+  if(t.error||!t.sigOk) return {status:401,body:{error:"Недійсний токен: підпис не збігається або токен пошкоджено"}};
+  if(t.expired) return {status:401,body:{error:"Термін дії токена минув"}};
+  return {status:200,body:{message:"Доступ дозволено: токен валідний",user:{login:t.payload.login,id:t.payload.id},expiresAt:new Date(t.payload.exp*1000).toISOString()}};
+}
+const b64utf8=s=>{ let bin=""; utf8(s).forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin); };
+function currentAuth(){ return {type:JW.auth,user:$("authUser").value,pass:$("authPass").value,token:$("authToken").value.trim()}; }
+async function sendRequest(){
+  const method=$("reqMethod").value, path=$("reqPath").value.trim()||"/", auth=currentAuth();
+  let res;
+  if(JW.real){
+    const headers={};
+    if(auth.type==="basic") headers.Authorization="Basic "+b64utf8(`${auth.user}:${auth.pass}`);
+    if(auth.type==="bearer") headers.Authorization="Bearer "+auth.token;
+    try{
+      const r=await fetch(JW.real.base+path,{method,headers});
+      const text=await r.text(); let body=null; try{ body=JSON.parse(text); }catch{}
+      res={status:r.status,body,text:body?null:text.replace(/<[^>]+>/g,"").trim()};
+    }catch{ res={status:0,text:`Не вдалося з’єднатися з ${JW.real.base}. Перевірте, чи запущено server.js.`}; }
+  } else res=simServer(method,path,auth);
+  const names={0:"Немає з’єднання",200:"OK",401:"Unauthorized",404:"Not Found"};
+  $("respStatus").innerHTML=`<span class="pill ${res.status===200?"ok":"bad"}">${res.status||"—"} ${names[res.status]||""}</span>`;
+  $("respBody").textContent=res.body?JSON.stringify(res.body,null,2):res.text;
+  if(res.status===200&&res.body&&res.body.token){
+    JW.lastToken=res.body.token; $("authToken").value=JW.lastToken; $("jwtInput").value=JW.lastToken; renderJwtDecoded();
+  }
+  const who=auth.type==="basic"?` (Basic ${auth.user})`:auth.type==="bearer"?" (Bearer)":"";
+  log(`Лаб 2: ${method} ${path}${who} → ${res.status} ${names[res.status]||""}${JW.real?"":" [сервер у браузері]"}.`);
+  return res;
+}
+function setAuth(type){
+  JW.auth=type;
+  document.querySelectorAll("#authSeg [data-auth]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.auth===type));
+  $("authBasic").hidden=type!=="basic"; $("authBearer").hidden=type!=="bearer";
+  updatePostmanHint();
+}
+function updatePostmanHint(){
+  const url=`${$("reqBase").textContent}${$("reqPath").value.trim()}`;
+  const a=JW.auth==="basic"?`вкладка Authorization → Basic Auth, Username: ${$("authUser").value||"…"}, Password: ${$("authPass").value||"…"}`
+        :JW.auth==="bearer"?"вкладка Authorization → Bearer Token, вставте токен"
+        :"вкладка Authorization → No Auth";
+  $("postmanHint").textContent=`У Postman: ${$("reqMethod").value} ${url}, ${a}.`;
+}
+document.querySelectorAll("#authSeg [data-auth]").forEach(b=>b.addEventListener("click",()=>setAuth(b.dataset.auth)));
+["reqMethod","reqPath","authUser","authPass"].forEach(id=>$(id).addEventListener("input",updatePostmanHint));
+$("reqSend").addEventListener("click",sendRequest);
+$("reqPath").addEventListener("keydown",e=>{ if(e.key==="Enter") sendRequest(); });
+
+const PRESETS={
+  login:()=>({m:"GET",p:"/login",a:"basic",u:JW.users[0].login.trim(),pw:JW.users[0].pass}),
+  loginBad:()=>({m:"GET",p:"/login",a:"basic",u:JW.users[0].login.trim(),pw:"wrong-password"}),
+  token:()=>({m:"POST",p:"/token",a:"basic",u:JW.users[0].login.trim(),pw:JW.users[0].pass}),
+  prot:()=>({m:"GET",p:"/protected",a:"bearer",needToken:true}),
+  protNo:()=>({m:"GET",p:"/protected",a:"none"}),
+  protFake:()=>({m:"GET",p:"/protected",a:"bearer",needToken:true,fake:true})
+};
+function applyPreset(c){
+  $("reqMethod").value=c.m; $("reqPath").value=c.p; setAuth(c.a);
+  if(c.u!==undefined){ $("authUser").value=c.u; $("authPass").value=c.pw; }
+  updatePostmanHint();
+}
+$("jwtPresets").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-preset]"); if(!b) return;
+  const c=PRESETS[b.dataset.preset]();
+  if(c.needToken&&!JW.lastToken){ applyPreset(PRESETS.token()); await sendRequest(); }
+  applyPreset(c);
+  if(c.a==="bearer"){
+    let t=JW.lastToken;
+    if(c.fake){ // змінюємо id у payload, підпис лишається старим
+      const [h,p,s]=t.split("."), pl=JSON.parse(new TextDecoder().decode(b64uDecode(p)));
+      pl.id=1; pl.login="admin"; t=`${h}.${b64u(utf8(JSON.stringify(pl)))}.${s}`;
+    }
+    $("authToken").value=t;
+  }
+  sendRequest();
+});
+
+function fmtLeft(s){ if(s<=0) return "0 с"; const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return `${h?h+" год ":""}${m?m+" хв ":""}${x} с`; }
+function renderJwtDecoded(){
+  const box=$("jwtDecoded"), tok=$("jwtInput").value.trim();
+  if(!tok){ box.innerHTML=""; return; }
+  const r=jwtInspect(tok,$("jwtVerifySecret").value);
+  if(r.error){ box.innerHTML=`<p class="err">${r.error}</p>`; return; }
+  const dt=s=>new Date(s*1000).toLocaleString("uk-UA");
+  const times=[r.payload.iat!==undefined?`iat: ${dt(r.payload.iat)}`:"",r.payload.exp!==undefined?`exp: ${dt(r.payload.exp)}`:""].filter(Boolean).join("\n");
+  box.innerHTML=`<div class="jwtparts"><span class="h">${esc(r.parts[0])}</span>.<span class="p">${esc(r.parts[1])}</span>.<span class="s">${esc(r.parts[2])}</span></div>
+    <div class="jwtgrid">
+      <div><div class="thead" style="margin-bottom:6px"><strong style="color:var(--bad)">Header</strong></div><pre class="resp">${esc(JSON.stringify(r.header,null,2))}</pre></div>
+      <div><div class="thead" style="margin-bottom:6px"><strong style="color:var(--plain)">Payload</strong></div><pre class="resp">${esc(JSON.stringify(r.payload,null,2))}${times?"\n\n"+esc(times):""}</pre></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <span class="pill ${r.sigOk?"ok":"bad"}">${r.sigOk?"Підпис дійсний":"Підпис недійсний"}</span>
+      ${r.left===null?"":`<span class="pill ${r.expired?"bad":"ok"}" id="jwtLeft">${r.expired?"Термін дії минув":"Діє ще "+fmtLeft(r.left)}</span>`}
+      <span style="font-size:.88rem;color:var(--muted)">Signature = HMACSHA256(base64Url(header) + "." + base64Url(payload), secret)</span>
+    </div>`;
+}
+$("jwtInput").addEventListener("input",renderJwtDecoded);
+$("jwtVerifySecret").addEventListener("input",renderJwtDecoded);
+setInterval(()=>{ if(!$("tab-jwt").hidden&&$("jwtLeft")) renderJwtDecoded(); },1000);
+
+function renderBanner(){
+  const b=$("srvBanner");
+  if(JW.real){
+    const list=JW.real.users.map(u=>`${esc(u.login)} (id ${u.id})`).join(", ");
+    b.innerHTML=`<span class="pill ok">server.js</span><div style="flex:1">Запити йдуть на справжній сервер <span class="mono">${esc(JW.real.base)}</span>. Користувачі та secret беруться з його config.json: ${list}. Таблиця нижче потрібна лише для готових сценаріїв і для нового config.json.</div><button class="b small" id="srvOff">Від’єднатися</button>`;
+    $("srvOff").onclick=()=>{ JW.real=null; $("reqBase").textContent="http://localhost:3000"; renderBanner(); updatePostmanHint(); log("Лаб 2: перемкнено на сервер у браузері."); };
+  } else {
+    b.innerHTML=`<span class="pill info">у браузері</span><div style="flex:1">Сайт сам відтворює роботу server.js з тими самими шляхами /login, /token, /protected. Щоб працювати через Postman, запустіть server.js (npm install, потім npm start) і підключіться до нього.</div>
+      <span class="row" style="gap:6px;flex-wrap:nowrap;max-width:100%"><input type="text" id="srvUrl" value="http://localhost:3000" style="width:200px;min-width:0;flex:1 1 auto;font-size:.9rem" aria-label="Адреса сервера"><button class="b small" id="srvOn">Підключитися</button></span>`;
+    $("srvOn").onclick=()=>connectServer($("srvUrl").value.trim().replace(/\/+$/,""),true);
+  }
+}
+async function connectServer(base,manual){
+  try{
+    const ctl=new AbortController(); setTimeout(()=>ctl.abort(),2500);
+    const r=await fetch(base+"/health",{signal:ctl.signal}); const j=await r.json();
+    if(!j.ok||j.app!=="crypto-labs") throw 0;
+    JW.real={base,users:j.users||[]}; $("reqBase").textContent=base;
+    renderBanner(); updatePostmanHint(); log(`Лаб 2: підключено до server.js (${base}).`);
+  }catch{
+    if(manual){ renderBanner(); $("srvBanner").insertAdjacentHTML("beforeend",`<span class="err" style="margin:0">Сервер не відповідає за адресою ${esc(base)}.</span>`); }
+  }
+}
+function initJWT(){
+  renderUsers(); syncDerived(); setAuth("basic");
+  $("authUser").value=JW.users[0].login; $("authPass").value=JW.users[0].pass;
+  renderBanner(); updatePostmanHint();
+  if(/^https?:$/.test(location.protocol)) connectServer(location.origin,false);
+}
+
+/* =====================================================================
+   LAB 3: S-DES
+   ===================================================================== */
+const SD={
+  P10:[3,5,2,7,4,10,1,9,8,6], P8:[6,3,7,4,8,5,10,9], IP:[2,6,3,1,4,8,5,7], IPI:[4,1,3,5,7,2,8,6], EP:[4,1,2,3,2,3,4,1], P4:[2,4,3,1],
+  boxes:{
+    manual:{S0:[[1,0,3,2],[3,2,1,0],[0,2,1,3],[3,1,3,1]],S1:[[1,1,2,3],[2,0,1,3],[3,0,1,0],[2,1,0,3]]},
+    std:   {S0:[[1,0,3,2],[3,2,1,0],[0,2,1,3],[3,1,3,2]],S1:[[0,1,2,3],[2,0,1,3],[3,0,1,0],[2,1,0,3]]}
+  },
+  variants:["11101101","10010110","10110101","01011000","01001000","11010011","00110100","00110110","10100110","11111000","00011010","01110011","11100011","01111101","01011011","01010110","00101011","10010011","10011100","00010011","01001110","11010110","00011001","11010000","00100001"]
+};
+const sdPerm=(b,t)=>t.map(i=>b[i-1]), sdRol=(b,n)=>b.slice(n).concat(b.slice(0,n)), sdXor=(a,b)=>a.map((v,i)=>v^b[i]);
+const toBits=s=>[...s].map(Number), bstr=b=>b.join("");
+function sdKeySchedule(key){
+  const k=toBits(key), p10=sdPerm(k,SD.P10);
+  const l1=sdRol(p10.slice(0,5),1), r1=sdRol(p10.slice(5),1), k1=sdPerm(l1.concat(r1),SD.P8);
+  const l2=sdRol(l1,2), r2=sdRol(r1,2), k2=sdPerm(l2.concat(r2),SD.P8);
+  return {k,p10,ls1:l1.concat(r1),k1,ls2:l2.concat(r2),k2};
+}
+function sdF(R,K,box){
+  const ep=sdPerm(R,SD.EP), x=sdXor(ep,K);
+  const r0=x[0]*2+x[3], c0=x[1]*2+x[2], r1=x[4]*2+x[7], c1=x[5]*2+x[6];
+  const s0=box.S0[r0][c0], s1=box.S1[r1][c1], so=[s0>>1,s0&1,s1>>1,s1&1];
+  return {ep,x,r0,c0,s0,r1,c1,s1,so,p4:sdPerm(so,SD.P4)};
+}
+function sdRun(input,key,dec,boxName){
+  const box=SD.boxes[boxName], ks=sdKeySchedule(key), keys=dec?[ks.k2,ks.k1]:[ks.k1,ks.k2];
+  const inp=toBits(input), ip=sdPerm(inp,SD.IP), L=ip.slice(0,4), R=ip.slice(4);
+  const f1=sdF(R,keys[0],box), L1=sdXor(L,f1.p4), fk1=L1.concat(R), sw=R.concat(L1);
+  const L2=sw.slice(0,4), R2=sw.slice(4), f2=sdF(R2,keys[1],box), L3=sdXor(L2,f2.p4), fk2=L3.concat(R2);
+  return {ks,keys,dec,inp,ip,L,R,f1,L1,fk1,sw,L2,R2,f2,L3,fk2,out:sdPerm(fk2,SD.IPI)};
+}
+function bitsH(b,mode){ // mode: "lr" split colored, number = group size
+  const s=bstr(b);
+  if(mode==="lr") return `<span class="bits"><span class="l">${s.slice(0,4)}</span> <span class="r">${s.slice(4)}</span></span>`;
+  const g=mode||4, parts=[]; for(let i=0;i<s.length;i+=g) parts.push(s.slice(i,i+g));
+  return `<span class="bits">${parts.join(" ")}</span>`;
+}
+const tbl=t=>`<span class="mono">${t.join(" ")}</span>`;
+function sdRowsF(f,R,L,Lnew,keyName,K,box){
+  const rc=(a,b)=>`${a}${b}`;
+  return [
+    ["E/P(R)",`розширення ${tbl(SD.EP)}, R = ${bstr(R)}`,bitsH(f.ep)],
+    [`⊕ ${keyName}`,`${bstr(f.ep)} ⊕ ${bstr(K)}`,bitsH(f.x)],
+    ["S0",`рядок p00p03 = ${rc(f.x[0],f.x[3])} (${f.r0}), стовпець p01p02 = ${rc(f.x[1],f.x[2])} (${f.c0}) → ${f.s0}`,bitsH(f.so.slice(0,2))],
+    ["S1",`рядок p10p13 = ${rc(f.x[4],f.x[7])} (${f.r1}), стовпець p11p12 = ${rc(f.x[5],f.x[6])} (${f.c1}) → ${f.s1}`,bitsH(f.so.slice(2))],
+    ["P4",`${tbl(SD.P4)} від ${bstr(f.so)}`,bitsH(f.p4)],
+    ["L ⊕ P4",`${bstr(L)} ⊕ ${bstr(f.p4)}`,bitsH(Lnew)]
+  ];
+}
+function sdTraceRows(r){
+  const kn=r.dec?["K2","K1"]:["K1","K2"];
+  const rows=[];
+  rows.push(["Вхід",r.dec?"криптограма":"відкритий текст",bitsH(r.inp)]);
+  rows.push(["IP",`${tbl(SD.IP)}`,bitsH(r.ip,"lr")]);
+  rows.push({grp:`Раунд 1: F<sub>K</sub> з підключем ${kn[0]} = ${bstr(r.keys[0])}`});
+  rows.push(...sdRowsF(r.f1,r.R,r.L,r.L1,kn[0],r.keys[0]));
+  rows.push(["Вихід F<sub>K</sub>","(L ⊕ F(R, K), R)",bitsH(r.fk1,"lr")]);
+  rows.push({grp:"Перестановка половин"});
+  rows.push(["SW","ліва і права половини міняються місцями",bitsH(r.sw,"lr")]);
+  rows.push({grp:`Раунд 2: F<sub>K</sub> з підключем ${kn[1]} = ${bstr(r.keys[1])}`});
+  rows.push(...sdRowsF(r.f2,r.R2,r.L2,r.L3,kn[1],r.keys[1]));
+  rows.push(["Вихід F<sub>K</sub>","(L ⊕ F(R, K), R)",bitsH(r.fk2,"lr")]);
+  rows.push({grp:"Завершення"});
+  rows.push(["IP⁻¹",`${tbl(SD.IPI)}`,bitsH(r.out)]);
+  rows.push(["У десятковій","",`<span class="bits">${parseInt(bstr(r.out),2)}</span>`]);
+  return rows;
+}
+const traceHTML=rows=>rows.map(x=>x.grp?`<div class="grp">${x.grp}</div>`:`<div class="nm">${x[0]}</div><div class="dt">${x[1]}</div><div class="rs">${x[2]}</div>`).join("");
+const stripTags=s=>s.replace(/<sub>/g,"").replace(/<\/sub>/g,"").replace(/<[^>]+>/g,"");
+
+function renderSDES(){
+  const mode=$("sdMode").value, inp=$("sdIn").value.trim(), key=$("sdKey").value.trim(), box=$("sdBox").value;
+  $("sdInLabel").textContent=mode==="dec"?"Криптограма (8 біт)":"Відкритий текст (8 біт)";
+  const errs=[];
+  if(!/^[01]{8}$/.test(inp)) errs.push("Блок має містити рівно 8 символів 0 або 1.");
+  if(!/^[01]{10}$/.test(key)) errs.push("Ключ має містити рівно 10 символів 0 або 1.");
+  $("sdErr").textContent=errs.join(" ");
+  if(errs.length){ ["sdOut","sdKeys","sdTrace"].forEach(id=>$(id).innerHTML=""); return null; }
+  const r=sdRun(inp,key,mode==="dec",box), ks=r.ks;
+  const back=bstr(sdRun(bstr(r.out),key,mode!=="dec",box).out);
+  $("sdOut").innerHTML=`<div><div class="lbl">${mode==="dec"?"Відкритий текст":"Криптограма"}</div><div class="big">${bstr(r.out)}</div></div>
+    <div><div class="lbl">У десятковій</div><div class="big">${parseInt(bstr(r.out),2)}</div></div>
+    <div><span class="pill ${back===inp?"ok":"bad"}">Перевірка: ${mode==="dec"?"шифрування":"розшифрування"} результату дає ${back}</span></div>`;
+  $("sdKeys").innerHTML=traceHTML([
+    ["Ключ K","10 біт",bitsH(ks.k,5)],
+    ["P10",tbl(SD.P10),bitsH(ks.p10,5)],
+    ["LS-1","циклічний зсув кожної половини ліворуч на 1",bitsH(ks.ls1,5)],
+    ["P8 → K1",tbl(SD.P8),bitsH(ks.k1)],
+    ["LS-2","ще зсув кожної половини ліворуч на 2",bitsH(ks.ls2,5)],
+    ["P8 → K2",tbl(SD.P8),bitsH(ks.k2)]
+  ]);
+  $("sdTrace").innerHTML=traceHTML(sdTraceRows(r));
+  // S-boxes
+  const B=SD.boxes[box], other=SD.boxes[box==="manual"?"std":"manual"];
+  const boxTable=(name,M,hits)=>`<div><div style="font-weight:600;margin-bottom:6px">${name}</div><table class="sbox"><tr><th></th>${[0,1,2,3].map(c=>`<th>${c}</th>`).join("")}</tr>${M.map((row,ri)=>`<tr><th>${ri}</th>${row.map((v,ci)=>{
+      const cls=[hits[0][0]===ri&&hits[0][1]===ci?"r1":"",hits[1][0]===ri&&hits[1][1]===ci?"r2":"",other[name][ri][ci]!==v?"diff":""].filter(Boolean).join(" ");
+      return `<td class="${cls}">${v}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
+  $("sdBoxes").innerHTML=boxTable("S0",B.S0,[[r.f1.r0,r.f1.c0],[r.f2.r0,r.f2.c0]])+boxTable("S1",B.S1,[[r.f1.r1,r.f1.c1],[r.f2.r1,r.f2.c1]]);
+  $("sdBoxNote").textContent="Пунктиром позначено дві клітинки, у яких таблиці методички відрізняються від класичного S-DES (Столлінгс): S0[3][3] = 1 замість 2 і S1[0][0] = 1 замість 0. За замовчуванням сайт рахує за методичкою, бо саме з її таблицями криптограми варіантів розшифровуються в невеликі числа.";
+  return r;
+}
+function sdesText(){
+  const r=renderSDES(); if(!r) return "";
+  const v=$("sdVar").value, ks=r.ks, lines=[];
+  lines.push(`S-DES, ${r.dec?"розшифрування":"шифрування"}${v!=="custom"?`, варіант ${v}`:""}`);
+  lines.push(`Вхід: ${bstr(r.inp)}, ключ: ${bstr(ks.k)}, S-блоки: ${$("sdBox").value==="manual"?"з методички":"стандартні"}`,"");
+  lines.push("Генерація підключів:",`P10: ${bstr(ks.p10)}`,`LS-1: ${bstr(ks.ls1)}`,`K1 = P8: ${bstr(ks.k1)}`,`LS-2: ${bstr(ks.ls2)}`,`K2 = P8: ${bstr(ks.k2)}`,"");
+  sdTraceRows(r).forEach(x=>{ if(x.grp) lines.push("",stripTags(x.grp)+":"); else lines.push(`${stripTags(x[0])}: ${stripTags(x[2]).replace(/\s+/g," ").trim()}${x[1]?`   (${stripTags(x[1])})`:""}`); });
+  return lines.join("\n");
+}
+function initSDES(){
+  $("sdVar").innerHTML=SD.variants.map((v,i)=>`<option value="${i+1}">Варіант ${i+1}: ${v}</option>`).join("")+`<option value="custom">Свій блок</option>`;
+  $("sdIn").value=SD.variants[0];
+  $("sdVar").addEventListener("change",()=>{
+    const v=$("sdVar").value; if(v==="custom") return;
+    $("sdIn").value=SD.variants[v-1]; $("sdMode").value="dec"; renderSDES();
+    log(`Лаб 3: обрано варіант ${v} (${SD.variants[v-1]}).`);
+  });
+  $("sdIn").addEventListener("input",()=>{
+    $("sdIn").value=$("sdIn").value.replace(/[^01]/g,"");
+    const i=SD.variants.indexOf($("sdIn").value);
+    $("sdVar").value=(i>=0&&$("sdMode").value==="dec")?String(i+1):"custom"; renderSDES();
+  });
+  $("sdKey").addEventListener("input",()=>{ $("sdKey").value=$("sdKey").value.replace(/[^01]/g,""); renderSDES(); });
+  $("sdMode").addEventListener("change",()=>{ if($("sdMode").value==="enc") $("sdVar").value="custom"; renderSDES(); });
+  $("sdBox").addEventListener("change",renderSDES);
+  $("sdCopy").addEventListener("click",async()=>{
+    const t=sdesText(); if(!t) return;
+    try{ await navigator.clipboard.writeText(t); $("sdNote").textContent="Хід розв’язку скопійовано."; }
+    catch{ downloadRaw(t,"sdes.txt","text/plain;charset=utf-8"); $("sdNote").textContent="Буфер обміну недоступний, тому збережено файл sdes.txt."; }
+    const r=sdRun($("sdIn").value,$("sdKey").value,$("sdMode").value==="dec",$("sdBox").value);
+    log(`Лаб 3: ${r.dec?"розшифровано":"зашифровано"} ${bstr(r.inp)} ключем ${bstr(r.ks.k)} → ${bstr(r.out)} (${parseInt(bstr(r.out),2)}).`);
+  });
+  renderSDES();
+}
+
+/* =====================================================================
+   LAB 4: DIFFIE-HELLMAN + MITM
+   ===================================================================== */
+const FFDHE2048="0xFFFFFFFFFFFFFFFFADF85458A2BB4A9AAFDC5620273D3CF1D8B9C583CE2D3695A9E13641146433FBCC939DCE249B3EF97D2FE363630C75D8F681B202AEC4617AD3DF1ED5D5FD65612433F51F5F066ED0856365553DED1AF3B557135E7F57C935984F0C70E0E68B77E2A689DAF3EFE8721DF158A136ADE73530ACCA4F483A797ABC0AB182B324FB61D108A94BB2C8E3FBB96ADAB760D7F4681D4F42A3DE394DF4AE56EDE76372BB190B07A7C8EE0A6D709E02FCE1CDF7E2ECC03404CD28342F619172FE9CE98583FF8E4F1232EEF28183C3FE3B1B4C6FAD733BB5FCBC2EC22005C58EF1837D1683B2C6F34A26C1B2EFFA886B423861285C97FFFFFFFFFFFFFFFF";
+function modpow(b,e,m){ let r=1n; b%=m; while(e>0n){ if(e&1n) r=r*b%m; e>>=1n; b=b*b%m; } return r; }
+const SMALLP=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+function isPrime(n){
+  if(n<2n) return false;
+  for(const p of SMALLP){ if(n===p) return true; if(n%p===0n) return false; }
+  let d=n-1n,s=0; while(!(d&1n)){ d>>=1n; s++; }
+  for(const a of SMALLP){
+    let x=modpow(a,d,n); if(x===1n||x===n-1n) continue;
+    let comp=true; for(let i=1;i<s;i++){ x=x*x%n; if(x===n-1n){ comp=false; break; } }
+    if(comp) return false;
+  }
+  return true;
+}
+function primeFactors(n){ const f=[]; for(let d=2n;d*d<=n;d++){ if(n%d===0n){ f.push(d); while(n%d===0n) n/=d; } } if(n>1n) f.push(n); return f; }
+function isGenerator(g,p){ if(p>10n**12n) return null; return primeFactors(p-1n).every(q=>modpow(g,(p-1n)/q,p)!==1n); }
+function randRange(p){ const n=Math.ceil(p.toString(16).length/2)+8, a=crypto.getRandomValues(new Uint8Array(n)); let x=0n; a.forEach(b=>x=(x<<8n)|BigInt(b)); return x%(p-2n)+2n; }
+function parseBig(id,name){
+  const s=$(id).value.trim().replace(/[\s_]/g,"");
+  if(!/^(\d+|0x[0-9a-f]+)$/i.test(s)) throw new Error(`${name}: введіть ціле додатне число.`);
+  return BigInt(s);
+}
+const shortN=n=>{ const s=n.toString(); return s.length>22?`${s.slice(0,10)}…${s.slice(-8)} (${s.length} цифр)`:s; };
+const N_=n=>`<span class="mono" title="${n}">${shortN(n)}</span>`;
+function xorStream(bytes,K){
+  const out=new Uint8Array(bytes.length); let block=null;
+  for(let i=0;i<bytes.length;i++){ if(i%32===0) block=sha256Bytes(utf8(`${K}:${i/32}`)); out[i]=bytes[i]^block[i%32]; }
+  return out;
+}
+const dhEnc=(text,K)=>xorStream(utf8(text),K);
+const dhDec=(bytes,K)=>new TextDecoder("utf-8",{fatal:false}).decode(xorStream(bytes,K));
+const DH={state:null,eveEdited:false};
+
+function computeDH(){
+  const err=$("dhErr"); err.textContent="";
+  let p,g,a,b,c1,c2;
+  try{
+    p=parseBig("dhP","p"); g=parseBig("dhG","g"); a=parseBig("dhA","a"); b=parseBig("dhB","b");
+    if(DH_eve()){ c1=parseBig("dhC1","c₁"); c2=parseBig("dhC2","c₂"); }
+  }catch(e){ err.textContent=e.message; return null; }
+  const warn=[];
+  if(p<5n) { err.textContent="p має бути більшим за 4."; return null; }
+  if(!isPrime(p)) warn.push("p не є простим числом, протокол втрачає стійкість.");
+  if(g<=1n||g>=p) { err.textContent="g має бути в межах від 2 до p − 1."; return null; }
+  for(const [v,n] of [[a,"a"],[b,"b"],...(DH_eve()?[[c1,"c₁"],[c2,"c₂"]]:[])]) if(v<1n||v>p-1n){ err.textContent=`${n} має бути в межах від 1 до p − 1.`; return null; }
+  const gen=isGenerator(g,p); if(gen===false) warn.push(`g = ${g} не є генератором групи за модулем p: ключів можливо менше, ніж p − 1.`);
+  err.textContent=warn.join(" ");
+  const A=modpow(g,a,p), B=modpow(g,b,p);
+  const s={p,g,a,b,A,B,eve:DH_eve(),gen};
+  if(s.eve){ s.c1=c1; s.c2=c2; s.C1=modpow(g,c1,p); s.C2=modpow(g,c2,p); s.Ka=modpow(s.C2,a,p); s.Kb=modpow(s.C1,b,p); s.KeA=modpow(A,c2,p); s.KeB=modpow(B,c1,p); }
+  else { s.Ka=modpow(B,a,p); s.Kb=modpow(A,b,p); }
+  return s;
+}
+const DH_eve=()=>$("dhEve").checked;
+function arrowH(from,to,label,dir,hit,cols){
+  const ln=`<span class="ln ${dir}"></span>`;
+  return `<div class="arrow ${hit?"hit":""}" style="grid-column:${cols}"><span class="who">${from}</span>${ln}<span class="val" title="${esc(label)}">${label}</span>${ln}<span class="who">${to}</span></div>`;
+}
+function renderDH(){
+  const s=computeDH(); DH.state=s;
+  const seq=$("dhSeq"), ver=$("dhVerdict");
+  if(!s){ seq.innerHTML=""; ver.innerHTML=""; renderDHMsg(); return; }
+  const e=s.eve, two=e?"":" two", A3=e?3:2;
+  const card=(cls,col,html)=>`<div class="card ${cls} c${col}">${html}</div>`;
+  const ev=(...cells)=>`<div class="ev${two}">${cells.join("")}</div>`;
+  let h=`<div class="lanes${two}"><span>Аліса</span>${e?"<span>Єва</span>":""}<span>Боб</span></div>`;
+  h+=`<div class="card pub span3"><span class="k">1. Довірена сторона публікує параметри</span>p = ${N_(s.p)}, g = ${N_(s.g)}${s.gen===true?" (g — генератор групи)":""}</div>`;
+  h+=ev(card("alice",1,`<span class="k">2. Обирає секрет</span>a = ${N_(s.a)}`),
+        e?card("eve",2,`<span class="k">2. Обирає свої секрети</span>c₁ = ${N_(s.c1)}<br>c₂ = ${N_(s.c2)}`):"",
+        card("bob",3,`<span class="k">2. Обирає секрет</span>b = ${N_(s.b)}`));
+  h+=ev(card("alice",1,`<span class="k">3. Відкритий ключ</span>A = g<sup>a</sup> mod p = ${N_(s.A)}`),
+        e?card("eve",2,`<span class="k">3. Підроблені ключі</span>C₁ = g<sup>c₁</sup> mod p = ${N_(s.C1)}<br>C₂ = g<sup>c₂</sup> mod p = ${N_(s.C2)}`):"",
+        card("bob",3,`<span class="k">3. Відкритий ключ</span>B = g<sup>b</sup> mod p = ${N_(s.B)}`));
+  if(!e){
+    h+=`<div class="ev two">${arrowH("Аліса","Боб",`A = ${shortN(s.A)}`,"rt",false,"1/-1")}</div>`;
+    h+=`<div class="ev two">${arrowH("Аліса","Боб",`B = ${shortN(s.B)}`,"lt",false,"1/-1")}</div>`;
+    h+=ev(card("alice",1,`<span class="k">4. Спільний ключ</span>K = B<sup>a</sup> mod p = ${N_(s.Ka)}`),card("bob",3,`<span class="k">4. Спільний ключ</span>K = A<sup>b</sup> mod p = ${N_(s.Kb)}`));
+  } else {
+    h+=`<div class="ev">${arrowH("Аліса","Єва",`A = ${shortN(s.A)}`,"rt",true,"1/3")}</div>`;
+    h+=`<div class="ev">${arrowH("Єва","Боб",`C₁ = ${shortN(s.C1)}`,"rt",true,"2/4")}</div>`;
+    h+=`<div class="card pub span3" style="font-size:.88rem">Єва перехопила A і надіслала Бобу своє C₁. Боб вважає, що отримав відкритий ключ Аліси.</div>`;
+    h+=`<div class="ev">${arrowH("Єва","Боб",`B = ${shortN(s.B)}`,"lt",true,"2/4")}</div>`;
+    h+=`<div class="ev">${arrowH("Аліса","Єва",`C₂ = ${shortN(s.C2)}`,"lt",true,"1/3")}</div>`;
+    h+=`<div class="card pub span3" style="font-size:.88rem">Єва перехопила B і надіслала Алісі своє C₂. Аліса вважає, що отримала відкритий ключ Боба.</div>`;
+    h+=ev(card("alice",1,`<span class="k">4. Ключ Аліси</span>K = C₂<sup>a</sup> mod p = ${N_(s.Ka)}`),
+          card("eve",2,`<span class="k">4. Ключі Єви</span>з Алісою: A<sup>c₂</sup> mod p = ${N_(s.KeA)}<br>з Бобом: B<sup>c₁</sup> mod p = ${N_(s.KeB)}`),
+          card("bob",3,`<span class="k">4. Ключ Боба</span>K = C₁<sup>b</sup> mod p = ${N_(s.Kb)}`));
+  }
+  seq.innerHTML=h;
+  const know=(rows)=>`<div class="tscroll" style="margin-top:12px"><table class="t"><tr><th>Учасник</th><th>Що йому відомо після обміну</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="mono">${r[1]}</td></tr>`).join("")}</table></div>`;
+  if(!e){
+    const ok=s.Ka===s.Kb;
+    ver.innerHTML=`<div class="verdict ${ok?"ok":"bad"}"><p><strong>${ok?"Ключі збігаються":"Ключі не збігаються"}: K = ${N_(s.Ka)}.</strong> ${ok?"Аліса і Боб отримали той самий секрет, хоча передавали лише A і B. Сторонній спостерігач бачить p, g, A, B, але без a чи b обчислити K не може.":""}</p></div>`+
+      know([["Аліса","p, g, a, A, B, K"],["Боб","p, g, b, A, B, K"],["Спостерігач у каналі","p, g, A, B"]]);
+  } else {
+    ver.innerHTML=`<div class="verdict bad"><p><strong>Аліса і Боб отримали різні ключі (${N_(s.Ka)} і ${N_(s.Kb)}) і не знають про це.</strong> Обидва ключі відомі Єві, тож вона розшифровує, читає та змінює все листування. Атака вдається, бо відкриті ключі A і B ніхто не автентифікує.</p></div>`+
+      know([["Аліса","p, g, a, A, C₂ (вважає його ключем Боба), K = "+shortN(s.Ka)],["Боб","p, g, b, B, C₁ (вважає його ключем Аліси), K = "+shortN(s.Kb)],["Єва","p, g, c₁, c₂, A, B, C₁, C₂, обидва ключі"]]);
+  }
+  renderDHMsg();
+}
+function renderDHMsg(){
+  const s=DH.state, e=s&&s.eve;
+  $("dhEveCol").hidden=!e; $("dhMsgGrid").classList.toggle("two",!e);
+  if(!s){ $("dhHexA").textContent=""; $("dhMsgB").value=""; $("dhMsgNote").textContent=""; $("dhMsgHint").textContent=""; return; }
+  const ctA=dhEnc($("dhMsgA").value,s.Ka);
+  $("dhHexA").textContent="У канал іде шифротекст: "+toHex(ctA);
+  if(!e){
+    $("dhMsgHint").textContent="Аліса шифрує повідомлення своїм ключем K (потоковий шифр: XOR з SHA-256 від ключа), Боб розшифровує своїм. Якщо ключі однакові, Боб бачить той самий текст.";
+    $("dhMsgB").value=dhDec(ctA,s.Kb);
+    const ok=$("dhMsgB").value===$("dhMsgA").value;
+    $("dhMsgNote").className="note "+(ok?"ok":"bad");
+    $("dhMsgNote").textContent=ok?`Боб розшифрував повідомлення своїм ключем ${shortN(s.Kb)}.`:"Ключі різні, тому Боб отримав нечитабельний текст.";
+  } else {
+    const read=dhDec(ctA,s.KeA);
+    if(!DH.eveEdited) $("dhMsgE").value=read.replace(/\d{4} \d{4} \d{4} \d{4}/,"5375 4141 6666 7777");
+    $("dhMsgHint").textContent=`Єва перехоплює шифротекст Аліси, розшифровує його ключем ${shortN(s.KeA)} і читає: «${read.slice(0,80)}${read.length>80?"…":""}». Потім змінює текст і шифрує ключем ${shortN(s.KeB)}, який збігається з ключем Боба. Відредагуйте середню колонку, щоб побачити, що отримає Боб.`;
+    const ctE=dhEnc($("dhMsgE").value,s.KeB);
+    $("dhHexE").textContent="Бобу йде шифротекст: "+toHex(ctE);
+    $("dhMsgB").value=dhDec(ctE,s.Kb);
+    const changed=$("dhMsgB").value!==$("dhMsgA").value;
+    $("dhMsgNote").className="note bad";
+    $("dhMsgNote").textContent=changed?"Боб отримав змінене повідомлення і не може цього виявити: розшифрування його ключем пройшло успішно.":"Єва прочитала повідомлення і передала його без змін. Аліса і Боб не помітили перехоплення.";
+  }
+}
+function dhPreset(p,g,a,b,label){
+  $("dhP").value=p; $("dhG").value=g; $("dhA").value=a; $("dhB").value=b;
+  const P=BigInt(p); $("dhC1").value=randRange(P).toString(); $("dhC2").value=randRange(P).toString();
+  DH.eveEdited=false; renderDH(); if(label) log(`Лаб 4: ${label}.`);
+}
+function initDH(){
+  $("dhPresetBook").addEventListener("click",()=>dhPreset("331","204","46","56","параметри з методички p = 331, g = 204, a = 46, b = 56"));
+  $("dhPresetSmall").addEventListener("click",()=>{
+    let p; do{ p=BigInt(200+Math.floor(Math.random()*800)); }while(!isPrime(p));
+    let g; do{ g=BigInt(2+Math.floor(Math.random()*Number(p-3n))); }while(!isGenerator(g,p));
+    dhPreset(p.toString(),g.toString(),randRange(p).toString(),randRange(p).toString(),`випадкові параметри p = ${p}, g = ${g}`);
+  });
+  $("dhPresetBig").addEventListener("click",()=>{
+    const p=BigInt(FFDHE2048);
+    dhPreset(p.toString(),"2",randRange(p).toString(),randRange(p).toString(),"2048-бітне p (ffdhe2048, RFC 7919), g = 2");
+  });
+  document.querySelectorAll("[data-rand]").forEach(btn=>btn.addEventListener("click",()=>{
+    try{ $(btn.dataset.rand).value=randRange(parseBig("dhP","p")).toString(); DH.eveEdited=false; renderDH(); }catch(e){ $("dhErr").textContent=e.message; }
+  }));
+  ["dhP","dhG","dhA","dhB","dhC1","dhC2"].forEach(id=>$(id).addEventListener("input",()=>{ DH.eveEdited=false; renderDH(); }));
+  $("dhEve").addEventListener("change",()=>{
+    $("dhEveParams").hidden=!DH_eve(); DH.eveEdited=false; renderDH();
+    log(DH_eve()?"Лаб 4: увімкнено атаку «людина посередині».":"Лаб 4: атаку вимкнено, звичайний обмін.");
+  });
+  $("dhMsgA").addEventListener("input",()=>{ DH.eveEdited=false; renderDHMsg(); });
+  $("dhMsgE").addEventListener("input",()=>{ DH.eveEdited=true; renderDHMsg(); });
+  $("dhP").value="331"; $("dhG").value="204"; $("dhA").value="46"; $("dhB").value="56"; $("dhC1").value="97"; $("dhC2").value="233";
+  renderDH();
+}
+
+/* ---------- tabs & journal ---------- */
+const TABS=["caesar","perm","jwt","sdes","dh","journal"];
+function showTab(name,push){
+  if(!TABS.includes(name)) name="caesar";
+  document.querySelectorAll("nav [data-tab]").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===name));
+  TABS.forEach(t=>$("tab-"+t).hidden=t!==name);
+  if(push) try{ history.replaceState(null,"","#"+name); }catch{}
+}
+document.querySelectorAll("nav [data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab,true)));
+window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+$("logCopy").addEventListener("click",async()=>{
+  const txt=logItems.map(i=>`${i.t.toLocaleTimeString("uk-UA")}  ${i.msg}`).join("\n");
+  try{ await navigator.clipboard.writeText(txt); $("logNote").textContent="Журнал скопійовано."; }
+  catch{ $("logNote").textContent="Не вдалося скопіювати. Виділіть записи вручну."; }
+});
+$("logClear").addEventListener("click",()=>{ logItems.length=0; $("log").innerHTML=""; $("logNote").textContent=""; });
+
+/* ---------- theme change re-render ---------- */
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ renderAll(); renderPermHists(); });
+
+/* ---------- init ---------- */
+$("src").value=SAMPLE; $("pSrc").value=SAMPLE;
+$("srcName").textContent="приклад (text.txt)";
+setAlpha("uk",true);
+renderGrid(); renderPermHists();
+initJWT(); initSDES(); initDH();
+showTab(location.hash.slice(1));
+log("Відкрито застосунок. Завантажено приклад тексту.");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "crypto-labs",
+  "version": "1.0.0",
+  "description": "Лабораторні роботи 1–4 з криптографії: Цезар і перестановка, JWT, S-DES, Діффі-Хеллман",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
