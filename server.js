@@ -1,6 +1,6 @@
 // Лабораторна робота 2: автентифікація, SHA-256 і JWT.
 // Запуск:  npm install  →  npm start  →  http://localhost:3000
-// Хеш пароля для config.json:  node server.js hash Тарас
+// Хеш пароля для config.json:  node server.js hash Dmytro
 
 const fs = require("fs");
 const path = require("path");
@@ -12,7 +12,7 @@ const sha256 = text => crypto.createHash("sha256").update(text, "utf8").digest("
 
 if (process.argv[2] === "hash") {
   const word = process.argv.slice(3).join(" ");
-  if (!word) { console.log("Вкажіть пароль: node server.js hash Тарас"); process.exit(1); }
+  if (!word) { console.log("Вкажіть пароль: node server.js hash Dmytro"); process.exit(1); }
   console.log(sha256(word));
   process.exit(0);
 }
@@ -21,12 +21,12 @@ if (process.argv[2] === "hash") {
 // Пароль у базі зберігається лише як SHA-256 (без солі).
 // Відредагуйте config.json або згенеруйте його на сайті (вкладка JWT → «Завантажити config.json»).
 const DEFAULT_CONFIG = {
-  secret: "IvanIvanenko",                  // ваше ім'я і прізвище у форматі FirstnameLastname
-  expiresInSeconds: 14 * 60,               // час дії токена = ваш номер у списку (тут 14 хвилин)
+  secret: "DmytroKoziak",                  // ім'я і прізвище у форматі FirstnameLastname
+  expiresInSeconds: 8 * 60,                // час дії токена = номер у списку (8 хвилин)
   users: [
-    { id: 14, login: "Ivanenko",  passwordHash: sha256("Ivan") },    // ви
-    { id: 13, login: "Petrenko",  passwordHash: sha256("Petro") },   // попередній у списку
-    { id: 15, login: "Sydorenko", passwordHash: sha256("Oksana") }   // наступний у списку
+    { id: 8,  login: "Koziak",    passwordHash: sha256("Dmytro") },  // Козяк Дмитро
+    { id: 7,  login: "Petrenko",  passwordHash: sha256("Petro") },   // попередній у списку
+    { id: 9,  login: "Sydorenko", passwordHash: sha256("Oksana") }   // наступний у списку
   ]
 };
 

@@ -27,7 +27,7 @@ npm start
 2. Натисніть «Завантажити config.json для server.js» і покладіть файл поруч із `server.js`.
 3. Перезапустіть сервер (`npm start`).
 
-Хеш одного пароля можна отримати так: `node server.js hash Тарас`.
+Хеш одного пароля можна отримати так: `node server.js hash Dmytro`.
 
 ## Запити в Postman
 
